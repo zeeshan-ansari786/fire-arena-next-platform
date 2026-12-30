@@ -1,0 +1,34 @@
+name: Import source archive
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source into repository root
+        run: |
+          set -eux
+          rm -rf _import_tmp
+          mkdir _import_tmp
+          unzip -o fire-arena-next-platform-source.zip -d _import_tmp
+          pkg=$(find _import_tmp -name package.json -not -path '*/node_modules/*' | awk -F/ '{print NF, $0}' | sort -n | head -1 | cut -d' ' -f2-)
+          test -n "$pkg"
+          root=$(dirname "$pkg")
+          rm -rf "$root/.git" "$root/node_modules"
+          cp -a "$root"/. .
+          rm -rf _import_tmp fire-arena-next-platform-source.zip .github/workflows/import.yml node_modules
+          rm -f .env .env.local .env.production .env.development
+          ls -la
+          test -f package.json
+          test -d src
+          test -f README.md
+          test -d docs
+          test -d drizzle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Import Fire Arena Next.js platform source"
+          git push origin HEAD:main
