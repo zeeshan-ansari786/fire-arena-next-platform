@@ -1,0 +1,43 @@
+{
+  "name": "fire-arena-next-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/db/seed.ts",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.90.21",
+    "better-auth": "1.7.32",
+    "clsx": "2.1.1",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.97.0",
+    "next": "16.5.3",
+    "pg": "8.20.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tailwind-merge": "3.5.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "4.2.1",
+    "@types/node": "25.3.5",
+    "@types/pg": "8.18.0",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "drizzle-kit": "0.31.9",
+    "tailwindcss": "4.2.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

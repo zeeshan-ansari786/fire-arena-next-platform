@@ -1,0 +1,2 @@
+import {listTournaments} from "@/lib/tournaments"; import {TournamentCard} from "@/components/tournament-card";
+export default async function Page(){const{items,source}=await listTournaments();return <div className="wrap py-12"><span className="chip">{source} data</span><h1 className="text-5xl font-black">Tournaments</h1><p className="muted">Solo, duo and squad custom rooms.</p><div className="grid md:grid-cols-3 gap-5 mt-8">{items.map(t=><TournamentCard key={t.slug} t={t}/>)}</div></div>}

@@ -1,0 +1,5 @@
+export type Tournament={slug:string;title:string;mode:string;map:string;slots:number;registered:number;startsAt:string;status:string;prize:string;entry:string;description:string};
+export const demoTournaments:Tournament[]=[
+{slug:"free-solo-clash",title:"Free Solo Clash",mode:"Solo",map:"Bermuda",slots:48,registered:31,startsAt:"Today · 8:00 PM IST",status:"Open",prize:"Free entry · points table",entry:"Free",description:"Timed room release, checked-in players only, placement + kill points."},
+{slug:"squad-scrims-night",title:"Squad Scrims Night",mode:"Squad",map:"Purgatory",slots:12,registered:9,startsAt:"Tomorrow · 7:30 PM IST",status:"Open",prize:"Free entry · verified results",entry:"Free",description:"Squad scrims with waitlist, check-in and transparent results."},
+{slug:"duo-points-cup",title:"Duo Points Cup",mode:"Duo",map:"Kalahari",slots:24,registered:14,startsAt:"Sunday · 6:00 PM IST",status:"Open",prize:"Free entry · leaderboard",entry:"Free",description:"Duo points cup with screenshot-verified results."}];

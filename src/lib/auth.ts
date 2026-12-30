@@ -1,0 +1,2 @@
+import {betterAuth} from "better-auth"; import {drizzleAdapter} from "better-auth/adapters/drizzle"; import {db,hasDatabase} from "@/db"; import * as schema from "@/db/schema";
+export const auth=hasDatabase&&db?betterAuth({database:drizzleAdapter(db,{provider:"pg",schema}),emailAndPassword:{enabled:true,minPasswordLength:10},secret:process.env.BETTER_AUTH_SECRET,baseURL:process.env.BETTER_AUTH_URL}):null;
