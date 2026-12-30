@@ -18,7 +18,8 @@ jobs:
           root=$(dirname "$pkg")
           rm -rf "$root/.git" "$root/node_modules"
           cp -a "$root"/. .
-          rm -rf _import_tmp fire-arena-next-platform-source.zip .github/workflows/import.yml node_modules
+          rm -rf _import_tmp fire-arena-next-platform-source.zip node_modules
+          if [ -f .github/workflows/ci.yml ]; then mv .github/workflows/ci.yml ./ci-workflow.yml; fi
           rm -f .env .env.local .env.production .env.development
           ls -la
           test -f package.json
