@@ -1,0 +1,47 @@
+name: Temporary source import
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-source.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import zip contents preserving ci.yml
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f fire-arena-next-platform-source.zip
+          test -f .github/workflows/ci.yml
+          cp .github/workflows/ci.yml /tmp/ci.yml
+          cp .github/workflows/import-source.yml /tmp/import-source.yml
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q fire-arena-next-platform-source.zip -d /tmp/src
+          SRC=/tmp/src
+          if [ ! -f "$SRC/package.json" ]; then
+            count=$(find /tmp/src -mindepth 1 -maxdepth 1 -type d | wc -l)
+            files=$(find /tmp/src -mindepth 1 -maxdepth 1 -type f | wc -l)
+            if [ "$count" -eq 1 ] && [ "$files" -eq 0 ]; then SRC=$(find /tmp/src -mindepth 1 -maxdepth 1 -type d); fi
+          fi
+          test -f "$SRC/package.json"
+          echo "Source root: $SRC"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name fire-arena-next-platform-source.zip -exec rm -rf {} +
+          find .github -type f ! -path '.github/workflows/ci.yml' ! -path '.github/workflows/import-source.yml' -delete
+          find .github -mindepth 1 -type d -empty -delete || true
+          cp -a "$SRC"/. .
+          rm -f fire-arena-next-platform-source.zip
+          mkdir -p .github/workflows
+          cp /tmp/ci.yml .github/workflows/ci.yml
+          cp /tmp/import-source.yml .github/workflows/import-source.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Apply design polish source update (476136c)'
+          git push origin HEAD:main
