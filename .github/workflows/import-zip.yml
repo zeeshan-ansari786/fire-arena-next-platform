@@ -1,0 +1,52 @@
+name: Import zip source
+on:
+  push:
+    branches: [main]
+    paths: [fire-arena-next-platform-source.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-zip
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace source from zip preserving ci.yml
+        run: |
+          set -euo pipefail
+          test -f fire-arena-next-platform-source.zip
+          rm -rf /tmp/import-src /tmp/keep-ci
+          mkdir -p /tmp/import-src /tmp/keep-ci
+          if [ -f .github/workflows/ci.yml ]; then cp .github/workflows/ci.yml /tmp/keep-ci/ci.yml; fi
+          unzip -q fire-arena-next-platform-source.zip -d /tmp/import-src
+          SRC=/tmp/import-src
+          if [ ! -f "$SRC/package.json" ]; then
+            FOUND=$(find /tmp/import-src -maxdepth 3 -name package.json | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Importing from: $SRC"
+          ls -la "$SRC" | head -n 50
+          test -f "$SRC/package.json"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          rsync -a --exclude .git --exclude node_modules --exclude .next --exclude .vercel "$SRC"/ ./
+          rm -rf node_modules .next .vercel .git/modules 2>/dev/null || true
+          rm -f fire-arena-next-platform-source.zip .env .env.local .env.production .env.development
+          mkdir -p .github/workflows
+          find .github/workflows -type f ! -name ci.yml -delete
+          if [ -f /tmp/keep-ci/ci.yml ]; then cp /tmp/keep-ci/ci.yml .github/workflows/ci.yml; fi
+          rm -f .github/workflows/import-zip.yml
+          ls -la
+          ls -la .github/workflows
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Deploy Night-only always-on motion mobile menu"
+          git push origin HEAD:main
