@@ -1,0 +1,50 @@
+name: Temporary unified import
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import source zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="fire-arena-next-platform-source.zip"
+          test -f "$ZIP"
+          rm -rf /tmp/import-src
+          mkdir -p /tmp/import-src
+          unzip -q "$ZIP" -d /tmp/import-src
+          SRC="/tmp/import-src"
+          if [ ! -f "$SRC/package.json" ]; then
+            CANDIDATE="$(find "$SRC" -mindepth 2 -maxdepth 3 -name package.json -print | head -n 1)"
+            test -n "$CANDIDATE"
+            SRC="$(dirname "$CANDIDATE")"
+          fi
+          echo "Source root: $SRC"
+          test -f "$SRC/package.json"
+          find "$SRC" -maxdepth 2 -type f -name '.env*' ! -name '.env.example' -delete
+          rm -rf "$SRC/.git" "$SRC/node_modules" "$SRC/.next"
+          cp .github/workflows/ci.yml /tmp/preserved-ci.yml
+          rsync -a --delete --exclude='.git/' --exclude='fire-arena-next-platform-source.zip' --exclude='.github/workflows/ci.yml' --exclude='.github/workflows/import-unified.yml' "$SRC"/ ./
+          mkdir -p .github/workflows
+          cp /tmp/preserved-ci.yml .github/workflows/ci.yml
+          rm -f "$ZIP" .github/workflows/import-unified.yml
+          test -f package.json
+          test -f .github/workflows/ci.yml
+          test ! -e "$ZIP"
+          test ! -e .github/workflows/import-unified.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "feat: unified surface colors longer home and footer"
+          git push origin HEAD:main
