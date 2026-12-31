@@ -1,5 +1,14 @@
-import {asc} from "drizzle-orm"; import {db,hasDatabase} from "@/db"; import {tournaments} from "@/db/schema"; import {demoTournaments,type Tournament} from "./demo";
-export async function listTournaments():Promise<{items:Tournament[];source:"database"|"demo"}>{
- if(hasDatabase&&db){try{const rows=await db.select().from(tournaments).orderBy(asc(tournaments.startsAt)).limit(50); if(rows.length)return{source:"database",items:rows.map(r=>({slug:r.slug,title:r.title,mode:r.mode,map:r.map,slots:r.slots,registered:0,startsAt:r.startsAt.toLocaleString("en-IN"),status:r.status,prize:r.prizePoolPaise?`₹${r.prizePoolPaise/100}`:"Free entry",entry:r.entryFeePaise?`₹${r.entryFeePaise/100}`:"Free",description:r.description}))};}catch{}}
- return{items:demoTournaments,source:"demo"};
-}
+import {and,asc,desc,eq,ilike,inArray,sql} from "drizzle-orm";import {db,hasDatabase} from "@/db";import {registrations,tournaments} from "@/db/schema";import {demoTournaments,type Tournament} from "./demo";import {formatIST,teamSizeForMode,tournamentPhase} from "./domain";
+export type {Tournament};
+export type TournamentFilters={q?:string;mode?:string;map?:string;status?:string;sort?:string;page?:number};
+const demoMode=()=>process.env.DEMO_MODE==="true"||!hasDatabase;
+function mapRow(r:typeof tournaments.$inferSelect,registered:number):Tournament{return{id:r.id,slug:r.slug,title:r.title,mode:r.mode,map:r.map,slots:r.slots,teamSize:r.teamSize,registered,startsAt:formatIST(r.startsAt),startsAtIso:r.startsAt.toISOString(),status:tournamentPhase({status:r.status,startsAt:r.startsAt}),prize:"Free entry · points table",entry:"Free",description:r.description,rules:r.rules,organizerId:r.organizerId,checkinOpensAt:r.checkinOpensAt?.toISOString(),roomReleaseAt:r.roomReleaseAt?.toISOString()}}
+export async function listTournaments(f:TournamentFilters={}):Promise<{items:Tournament[];source:"database"|"demo"|"empty"|"error";total:number;error?:string}>{
+ if(demoMode()){let items=[...demoTournaments];if(f.q)items=items.filter(t=>(t.title+t.mode+t.map).toLowerCase().includes(f.q!.toLowerCase()));if(f.mode)items=items.filter(t=>t.mode===f.mode);if(f.map)items=items.filter(t=>t.map===f.map);if(f.status)items=items.filter(t=>t.status.toLowerCase()===f.status);return{items,source:"demo",total:items.length}}
+ try{const conds=[];if(f.q)conds.push(ilike(tournaments.title,`%${f.q}%`));if(f.mode)conds.push(eq(tournaments.mode,f.mode));if(f.map)conds.push(eq(tournaments.map,f.map));if(f.status)conds.push(eq(tournaments.status,f.status as never));else conds.push(inArray(tournaments.status,["open","checkin","live","completed"]));
+ const rows=await db!.select({t:tournaments,registered:sql<number>`count(${registrations.id}) filter (where ${registrations.status}='confirmed')::int`}).from(tournaments).leftJoin(registrations,eq(registrations.tournamentId,tournaments.id)).where(and(...conds)).groupBy(tournaments.id).orderBy(f.sort==="latest"?desc(tournaments.createdAt):asc(tournaments.startsAt)).limit(24).offset(((f.page??1)-1)*24);
+ const items=rows.map(r=>mapRow(r.t,Number(r.registered)));return{items,source:items.length?"database":"empty",total:items.length}}
+ catch{return{items:[],source:"error",total:0,error:"Tournament service unavailable. Please retry."}}}
+export async function getTournament(slug:string){const{items,source}=await listTournaments({q:""});const t=items.find(x=>x.slug===slug);if(t||source==="demo")return t??null;
+ if(!hasDatabase)return null;const rows=await db!.select().from(tournaments).where(eq(tournaments.slug,slug)).limit(1);return rows[0]?mapRow(rows[0],0):null}
+export {teamSizeForMode};

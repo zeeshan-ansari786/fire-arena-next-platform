@@ -1,0 +1,2 @@
+import type {Tournament} from "./demo";
+export function recommend(items:Tournament[],prefs:{mode?:string;saved?:string[];playedModes?:string[]}){return items.map(t=>{let score=0;const reasons:string[]=[];if(prefs.mode&&t.mode===prefs.mode){score+=3;reasons.push(`Your preferred ${t.mode} mode`)}if(prefs.playedModes?.includes(t.mode)){score+=2;reasons.push("You played this mode before")}if(t.registered<t.slots){score+=1;reasons.push("Slots available")}if(prefs.saved?.includes(t.slug)){score+=4;reasons.push("Saved by you")}return{t,score,reasons}}).sort((a,b)=>b.score-a.score)}

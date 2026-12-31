@@ -1,0 +1,1 @@
+import {SimpleAuthAction} from "@/components/auth-form";export default function Page(){return <div className="wrap py-14 grid place-items-center"><section className="panel auth-card p-8 w-full max-w-md"><h1 className="text-4xl font-black">Forgot password</h1><p className="muted mt-2">Reset link email par ayega.</p><SimpleAuthAction kind="forgot"/></section></div>}

@@ -113,3 +113,6 @@ input:focus{outline:none;border-color:var(--primary);background:var(--panel2);bo
  100%{opacity:0;transform:rotate(-32deg) translateX(-46vw) scaleX(1)}}
 @media(max-width:640px){.meteor:nth-child(n+4){display:none}.star-field{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.shooting-stars{display:none}}
+
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}

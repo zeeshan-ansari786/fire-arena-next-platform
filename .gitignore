@@ -4,3 +4,7 @@ node_modules
 !.env.example
 coverage
 *.tsbuildinfo
+
+.local-mail/
+.local-uploads/
+test-results/
