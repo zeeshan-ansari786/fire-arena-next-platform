@@ -1,7 +1,7 @@
 @import "tailwindcss";
 /* Layered system: page base -> panel -> card -> well -> chip/button -> hover. Never one flat colour. */
-:root,[data-theme="purple"]{--bg:#14101d;--bg2:#1a1428;--panel:#211a33;--panel2:#1c162c;--card:#2b2144;--card2:#241b3a;--well:#100c18;--hover:#382b59;--border:rgba(201,194,216,.20);--border-strong:rgba(212,160,23,.48);--text:#f4f1ff;--muted:#c9c2d8;--primary:#7b5ea6;--primary2:#5f4685;--primary-text:#fff;--accent:#d4a017;--glow:rgba(150,111,214,.34);--footer:#0d0a14;--footer2:#171126;--shadow:rgba(0,0,0,.45);--grid:rgba(201,194,216,.07);--highlight:rgba(255,255,255,.07);--star:rgba(255,255,255,.85)}
-[data-theme="emerald"]{--bg:#0e2018;--bg2:#12261c;--panel:#183527;--panel2:#142e21;--card:#1f4531;--card2:#1a3a29;--well:#0a1a12;--hover:#28573e;--border:rgba(245,240,220,.18);--border-strong:rgba(255,138,102,.46);--text:#f7f3e3;--muted:#c4d8c2;--primary:#2e7d5b;--primary2:#226348;--primary-text:#fff;--accent:#ff8a66;--glow:rgba(46,125,91,.36);--footer:#08160f;--footer2:#10241a;--shadow:rgba(0,0,0,.45);--grid:rgba(245,240,220,.06);--highlight:rgba(255,255,255,.07);--star:rgba(255,248,220,.85)}
+:root,[data-theme="purple"]{--bg:#0d0819;--bg2:#150d2b;--panel:#1e1438;--panel2:#180f30;--card:#2b1d52;--card2:#231845;--well:#0a0616;--hover:#3a2870;--border:rgba(196,181,253,.22);--border-strong:rgba(245,185,33,.55);--text:#faf8ff;--muted:#cdc3e8;--primary:#8b5cf6;--primary2:#6d28d9;--primary-text:#fff;--accent:#f5b921;--glow:rgba(139,92,246,.42);--footer:#08040f;--footer2:#140b2a;--shadow:rgba(0,0,0,.5);--grid:rgba(196,181,253,.08);--highlight:rgba(255,255,255,.09);--star:rgba(255,255,255,.9)}
+[data-theme="emerald"]{--bg:#06150e;--bg2:#0a2015;--panel:#0f2e20;--panel2:#0c2619;--card:#17402c;--card2:#123524;--well:#04100a;--hover:#1f5238;--border:rgba(167,243,208,.20);--border-strong:rgba(245,185,33,.5);--text:#f2fff7;--muted:#b9d8c6;--primary:#2fbf8f;--primary2:#1f9d74;--primary-text:#04231a;--accent:#f5b921;--glow:rgba(47,191,143,.38);--footer:#030d08;--footer2:#0a2015;--shadow:rgba(0,0,0,.5);--grid:rgba(167,243,208,.07);--highlight:rgba(255,255,255,.08);--star:rgba(255,255,255,.88)}
 [data-theme="white"]{--bg:#f7f2e7;--bg2:#efe6d4;--panel:#fffdf8;--panel2:#faf5ea;--card:#ffffff;--card2:#fbf7ee;--well:#ece1cb;--hover:#ffffff;--border:#d9c9a8;--border-strong:#b89b62;--text:#1f2937;--muted:#5b5344;--primary:#1e3a5f;--primary2:#162c49;--primary-text:#fff;--accent:#c2410c;--glow:rgba(30,58,95,.20);--footer:#101827;--footer2:#1a2438;--shadow:rgba(80,64,32,.18);--grid:rgba(30,58,95,.08);--highlight:rgba(255,255,255,.65);--star:rgba(30,58,95,.55)}
 [data-theme="night"]{--bg:#050607;--bg2:#0b0c0e;--panel:#141619;--panel2:#101214;--card:#1d2024;--card2:#17191d;--well:#090a0b;--hover:#282c31;--border:rgba(154,157,147,.22);--border-strong:rgba(255,92,108,.44);--text:#f4f6fb;--muted:#b6bab2;--primary:#e8ebf2;--primary2:#c3cad9;--primary-text:#111827;--accent:#ff5c6c;--glow:rgba(255,92,108,.20);--footer:#030404;--footer2:#0b0c0e;--shadow:rgba(0,0,0,.5);--grid:rgba(255,255,255,.05);--highlight:rgba(255,255,255,.06);--star:rgba(255,255,255,.8)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scrollbar-gutter:stable;scroll-padding-top:84px}
@@ -86,7 +86,7 @@ input:focus{outline:none;border-color:var(--primary);background:var(--panel2);bo
 @media(max-width:640px){.hide-mobile{display:none!important}}
 
 /* Original lightweight shooting-stars backdrop (inspired by reference, no copied code) */
-.shooting-stars{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.shooting-stars{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .star-field{position:absolute;inset:0;opacity:.85;
  background-image:
   radial-gradient(1.5px 1.5px at 12% 22%,var(--star),transparent 60%),
@@ -425,3 +425,34 @@ kbd.chip{font-family:inherit;min-height:var(--badge-h)}
  .site-header,.site-footer,.shooting-stars{display:none}
  body{background:#fff;color:#000}
 }
+
+/* Motion: in-site toggle default ON (owner choice). Windows reduced-motion
+   was killing every animation on laptop while phone worked. data-motion="off"
+   (palette menu) restores full reduced-motion behaviour. */
+main,.site-footer{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+ html[data-motion="on"] .shooting-stars{display:block}
+ html[data-motion="on"] .star-field{animation:star-twinkle 4.5s ease-in-out infinite!important}
+ html[data-motion="on"] .meteor{animation-name:meteor-fall!important;animation-timing-function:ease-in!important;animation-iteration-count:infinite!important}
+ html[data-motion="on"] .hero-grid{animation:grid-drift 8s linear infinite!important}
+ html[data-motion="on"] .hero-glow{animation:glow-breathe 4s ease-in-out infinite!important}
+ html[data-motion="on"] .hero-ring .spin{animation:spin-slow 10s linear infinite!important}
+ html[data-motion="on"] .hero-ring .spin-rev{animation:spin-rev 14s linear infinite!important}
+ html[data-motion="on"] .grad-text,html[data-motion="on"] .auth-card::before{animation:grad-slide 6s ease-in-out infinite!important}
+ html[data-motion="on"] .chip-live::before{animation:pulse-dot 1.8s ease-out infinite!important}
+ html[data-motion="on"] .dash-sweep{animation:sweep 6.5s ease-in-out infinite!important}
+ html[data-motion="on"] .page-enter{animation:page-in .38s cubic-bezier(.22,1,.36,1) both!important}
+ html[data-motion="on"] .rise{animation:rise .45s cubic-bezier(.22,1,.36,1) both!important}
+ html[data-motion="on"] .skeleton::after{animation:shimmer 1.5s infinite!important}
+ html[data-motion="on"] .float-slow{animation:floaty 5s ease-in-out infinite!important}
+ html[data-motion="on"] .btn,html[data-motion="on"] .btn2,html[data-motion="on"] .card,html[data-motion="on"] .theme-row,html[data-motion="on"] .footer-link,html[data-motion="on"] .nav-link::after{transition:all .25s cubic-bezier(.22,1,.36,1)!important}
+}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
+html[data-motion="off"] .shooting-stars{display:none}
+/* 7 methods: 8px grid + type scale tokens, 3D hero tilt, micro-interactions */
+:root{--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-6:48px;--space-8:64px;--text-hero:clamp(44px,7vw,84px);--text-h2:clamp(28px,4vw,40px);--text-body:16px;--text-label:13px}
+.hero{transform:perspective(1200px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.hero h1{font-size:var(--text-hero);line-height:1.02}
+.btn,.btn2,button.chip,.tab{transition:transform .18s cubic-bezier(.22,1,.36,1),filter .18s,box-shadow .18s,background .18s}
+.btn:active,.btn2:active,button:active{transform:scale(.96)}
+.btn[aria-busy="true"],.btn2[aria-busy="true"]{opacity:.75;pointer-events:none}

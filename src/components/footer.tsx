@@ -9,7 +9,7 @@ const columns:{title:string;links:[string,string][]}[]=[
  {title:"Account",links:[["/dashboard","Dashboard"],["/my-matches","My Matches"],
   ["/profile","Profile"],["/statistics","Statistics"],["/notifications","Notifications"],
   ["/support","Support"],["/login","Login"],["/register","Register"]]},
- {title:"Host",links:[["/organizer","Host a tournament"],["/guides","Organizer guide"],["/support","Support"]]},
+ {title:"Host",links:[["/about","About"],["/features","Features"],["/organizers","For organizers"],["/organizer","Host a tournament"],["/guides","Organizer guide"],["/support","Support"]]},
 ];
 
 export function Footer(){
@@ -30,7 +30,7 @@ export function Footer(){
    </div>
    {columns.map(col=><nav key={col.title} aria-label={col.title} className="min-w-0">
     <b>{col.title}</b>
-    {col.links.map(([href,label])=><p key={href}>
+    {col.links.map(([href,label])=><p key={href+label}>
      <Link className="footer-link" href={href}>{label}</Link></p>)}
    </nav>)}
   </div></div>
