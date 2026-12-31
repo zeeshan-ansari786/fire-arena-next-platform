@@ -8,6 +8,7 @@ import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {acceptInvite,createInvite,createTeam,teamMemberAction} from "@/app/actions";
+import {SubmitButton} from "@/components/submit-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Teams — Fire Arena",
@@ -106,7 +107,7 @@ export default async function Page({searchParams}:
     {me&&hasDatabase?<form action={createTeam} className="grid gap-4 mt-4">
       <label>Team name<input name="name" required minLength={2} maxLength={50}
        placeholder="Example: Night Wolves"/></label>
-      <button className="btn justify-center">Create team</button>
+      <SubmitButton className="btn justify-center" pendingText="Creating team…">Create team</SubmitButton>
       <p className="muted text-sm">You become the captain. Add a short tag after creating.</p>
      </form>
      :<div className="mt-4">
@@ -119,7 +120,7 @@ export default async function Page({searchParams}:
     {me&&hasDatabase?<form action={acceptInvite} className="grid gap-4 mt-4">
       <label>Invite token<input name="token" required defaultValue={inviteToken}
        placeholder="Paste the token from your captain" autoComplete="off"/></label>
-      <button className="btn2 justify-center">Join team</button>
+      <SubmitButton className="btn2 justify-center" pendingText="Joining…">Join team</SubmitButton>
       <p className="muted text-sm">A team holds at most 6 members. Expired or used invites cannot be reused.</p>
      </form>
      :<p className="muted mt-3 leading-relaxed">{hasDatabase
@@ -156,19 +157,19 @@ export default async function Page({searchParams}:
             <input type="hidden" name="teamId" value={team.id}/>
             <input type="hidden" name="userId" value={m.userId}/>
             <input type="hidden" name="action" value="transfer"/>
-            <button className="btn2" style={{padding:"7px 12px"}}>Make captain</button></form>
+            <SubmitButton className="btn2" style={{padding:"7px 12px"}} pendingText="Saving…">Make captain</SubmitButton></form>
            <form action={teamMemberAction}>
             <input type="hidden" name="teamId" value={team.id}/>
             <input type="hidden" name="userId" value={m.userId}/>
             <input type="hidden" name="action" value="remove"/>
-            <button className="btn2" style={{padding:"7px 12px"}}>Remove</button></form>
+            <SubmitButton className="btn2" style={{padding:"7px 12px"}} pendingText="Removing…">Remove</SubmitButton></form>
           </span>}
          </li>)}
         </ul>
         {isCaptain&&<div className="grid md:grid-cols-2 gap-4 mt-5">
          <form action={createInvite} className="grid gap-3">
           <input type="hidden" name="teamId" value={team.id}/>
-          <button className="btn justify-center">Create invite link</button>
+          <SubmitButton className="btn justify-center" pendingText="Creating invite…">Create invite link</SubmitButton>
           <p className="muted text-sm">Single-use, expires in 7 days. One link per player.</p>
          </form>
          <form action={updateTeam} className="grid gap-3">
@@ -177,14 +178,14 @@ export default async function Page({searchParams}:
            defaultValue={team.name}/></label>
           <label>Tag (optional, max 8)<input name="tag" maxLength={8}
            defaultValue={team.tag??""} placeholder="Example: NW"/></label>
-          <button className="btn2 justify-center">Save team details</button>
+          <SubmitButton className="btn2 justify-center" pendingText="Saving…">Save team details</SubmitButton>
          </form>
         </div>}
         {!isCaptain&&me&&<form action={teamMemberAction} className="mt-5">
          <input type="hidden" name="teamId" value={team.id}/>
          <input type="hidden" name="userId" value={me.id}/>
          <input type="hidden" name="action" value="leave"/>
-         <button className="btn2">Leave team</button></form>}
+         <SubmitButton className="btn2" pendingText="Leaving…">Leave team</SubmitButton></form>}
         {isCaptain&&<p className="muted text-sm mt-4">
          Captains cannot leave directly — transfer captaincy to a member first,
          so the team is never left without a captain.</p>}

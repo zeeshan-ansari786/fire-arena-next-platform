@@ -6,6 +6,7 @@ import {cancelRegistration,checkIn,disputeResult,submitResult} from "@/app/actio
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 import {actionFor,getViewer,myRegistrations,roomCredentialsFor,roomWindow} from "../tournaments/_server";
 
 export default async function Page({searchParams}:{searchParams:Promise<{joined?:string}>}){
@@ -57,9 +58,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
    {result?<p className="well mt-4">Result: #{result.placement??"—"} · {result.kills} kills · {result.points} pts · <b>{result.verified?"verified":"provisional — awaiting verification"}</b></p>:null}
 
    <div className="mt-5 flex flex-wrap gap-3">
-    {reg.status==="confirmed"&&!reg.checkedInAt&&t.status!=="cancelled"?<form action={checkIn}><input type="hidden" name="id" value={reg.id}/><button className="btn" type="submit">Check in</button></form>:null}
+    {reg.status==="confirmed"&&!reg.checkedInAt&&t.status!=="cancelled"?<form action={checkIn}><input type="hidden" name="id" value={reg.id}/><SubmitButton className="btn" pendingText="Checking in…">Check in</SubmitButton></form>:null}
     <Link className="btn2" href={`/tournaments/${t.slug}`}>Tournament page</Link>
-    {reg.status!=="cancelled"&&now<t.startsAt?<form action={cancelRegistration}><input type="hidden" name="id" value={reg.id}/><button className="btn2" type="submit">Cancel registration</button></form>:null}
+    {reg.status!=="cancelled"&&now<t.startsAt?<form action={cancelRegistration}><input type="hidden" name="id" value={reg.id}/><SubmitButton className="btn2" pendingText="Cancelling…">Cancel registration</SubmitButton></form>:null}
    </div>
 
    {canSubmit?<form action={submitResult} className="well mt-5 grid gap-4 sm:grid-cols-3">
@@ -67,13 +68,13 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
     <label>Your placement<input name="placement" type="number" min={1} max={48} required placeholder="1"/></label>
     <label>Your kills<input name="kills" type="number" min={0} max={100} required placeholder="0"/></label>
     <label>Screenshot proof path<input name="proofPath" placeholder="Uploaded proof reference"/></label>
-    <div className="sm:col-span-3 flex flex-wrap items-center gap-3"><button className="btn" type="submit">Submit result</button>
+    <div className="sm:col-span-3 flex flex-wrap items-center gap-3"><SubmitButton className="btn" pendingText="Submitting result…">Submit result</SubmitButton>
     <span className="muted text-sm">Stays provisional until an organizer verifies it.</span></div></form>:null}
 
    {result?<form action={disputeResult} className="mt-4 flex flex-wrap items-end gap-3">
     <input type="hidden" name="tournamentId" value={t.id}/><input type="hidden" name="resultId" value={result.id}/>
     <label className="min-w-[240px] flex-1">Dispute this result<input name="reason" required maxLength={1000} placeholder="What is wrong?"/></label>
-    <button className="btn2" type="submit">Open dispute</button></form>:null}
+    <SubmitButton className="btn2" pendingText="Opening dispute…">Open dispute</SubmitButton></form>:null}
   </article>;
  };
 

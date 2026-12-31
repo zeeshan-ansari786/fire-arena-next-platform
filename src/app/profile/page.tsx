@@ -6,6 +6,7 @@ import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {fieldCls,fieldStyle,getViewer} from "../tournaments/_server";
 import {ProfileView} from "./_profile-view";
+import {SubmitButton} from "@/components/submit-button";
 
 export default async function Page(){
  if(!hasDatabase||!db){
@@ -38,7 +39,7 @@ export default async function Page(){
    <label className="flex items-center gap-3 pt-8"><input type="checkbox" name="profilePublic" defaultChecked={me.profilePublic} style={{width:"auto",marginTop:0}}/>
      Public profile (stats visible to everyone)</label>
    <label className="sm:col-span-2">Bio<textarea name="bio" rows={3} maxLength={280} defaultValue={me.bio??""} className={fieldCls} style={fieldStyle} placeholder="Tell other players about your play style"/></label>
-   <div className="sm:col-span-2"><button className="btn" type="submit">Save profile</button></div>
+   <div className="sm:col-span-2"><SubmitButton className="btn" pendingText="Saving profile…">Save profile</SubmitButton></div>
   </form>
  </section>
  </div>}

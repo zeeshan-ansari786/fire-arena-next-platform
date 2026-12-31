@@ -9,6 +9,7 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {markNotificationsRead} from "@/app/actions";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Notifications — Fire Arena",
@@ -53,7 +54,7 @@ export default async function Page(){
       delays and result updates — in one place.</p>
     </div>
     {me&&hasDatabase&&unread>0&&<form action={markNotificationsRead}>
-     <button className="btn"><CheckCheck size={17}/> Mark all {unread} read</button></form>}
+     <SubmitButton className="btn" pendingText="Marking read…"><CheckCheck size={17}/> Mark all {unread} read</SubmitButton></form>}
    </div>
   </section>
 
@@ -92,7 +93,7 @@ export default async function Page(){
       {href&&<Link className="btn2" style={{padding:"8px 14px"}} href={href}>Open</Link>}
       {!n.readAt&&<form action={markOneRead}>
        <input type="hidden" name="id" value={n.id}/>
-       <button className="btn2" style={{padding:"8px 14px"}}>Mark read</button></form>}
+       <SubmitButton className="btn2" style={{padding:"8px 14px"}} pendingText="Marking…">Mark read</SubmitButton></form>}
      </div>
     </article>;})}
   </div>}

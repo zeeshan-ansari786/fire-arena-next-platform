@@ -18,3 +18,9 @@ Environment: local VM, Node/pnpm lockfile, no DATABASE_URL baseline, synthetic o
 ## Free SMTP mail verification (31 Dec 2026)
 - Config-selection unit tests (`src/lib/mail.test.ts`, no secrets): local default outside production, smtp default in production, Mailjet preset 587 STARTTLS, 465 implicit TLS, default port 587, missing-variable errors name variables without leaking values, invalid port rejected, brevo explicit legacy opt-in, unknown mode rejected.
 - Live provider delivery NOT tested: no Mailjet account/sender credentials yet. Local catcher path unchanged from earlier OTP verification.
+
+## Partial updates / scroll / animation / responsive (31 Dec 2026)
+- Root cause: tournament tabs were searchParams Links and filters were GET forms, causing server navigation + scroll-to-top; auth used location.href full reloads.
+- Fixed: client TournamentTabs (history.replaceState, no nav, form/scroll preserved), FilterForm (router.replace scroll:false, useTransition pending, debounced search, select auto-apply), pagination/clear/admin/support same-page links scroll={false}, auth router.push, SubmitButton pending state on mutation forms, scrollbar-gutter stable, responsive/animation CSS audit.
+- Tests: typecheck PASS, unit 14/14 PASS, build PASS 30 routes. Firefox overflow check 27 route-width combos (320-1920, home/tournaments/leaderboard) all overflow 0. Screenshots docs/fire-arena/screenshots/responsive/.
+- Not tested: Chromium/WebKit, real devices, Lighthouse, authenticated E2E all roles.

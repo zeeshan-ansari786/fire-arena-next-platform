@@ -10,6 +10,7 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {organizerUpdate} from "@/app/actions";
 import {formatIST,teamSizeForMode} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Organizer — Fire Arena",
@@ -227,7 +228,7 @@ export default async function Page(){
       <label>Rules
        <textarea name="rules" rows={4} maxLength={4000} style={fieldStyle}
         placeholder="Roster rule, substitutes, screenshot proof, dispute window…"/></label>
-      <button className="btn justify-center">Create tournament</button>
+      <SubmitButton className="btn justify-center" pendingText="Creating tournament…">Create tournament</SubmitButton>
      </form>
      :<p className="muted mt-3">Creation needs the database, which is not configured here.</p>}
     <p className="muted mt-6">New to hosting?{" "}
@@ -266,7 +267,7 @@ export default async function Page(){
        {t.status==="draft"&&<form action={organizerUpdate}>
         <input type="hidden" name="id" value={t.id}/>
         <input type="hidden" name="action" value="publish"/>
-        <button className="btn" style={{padding:"9px 16px"}}>Publish</button></form>}
+        <SubmitButton className="btn" style={{padding:"9px 16px"}} pendingText="Publishing…">Publish</SubmitButton></form>}
       </div>
 
       <details className="well mt-5">
@@ -280,7 +281,7 @@ export default async function Page(){
           placeholder="Example: 1234567" autoComplete="off"/></label>
          <label>Room password<input name="roomPassword" required maxLength={40}
           placeholder="Room password" autoComplete="off"/></label>
-         <button className="btn2 justify-center">Save room</button>
+         <SubmitButton className="btn2 justify-center" pendingText="Saving room…">Save room</SubmitButton>
          <p className="muted text-sm">Save close to release time. Only checked-in,
           confirmed players should receive these details.</p>
         </form>
@@ -292,7 +293,7 @@ export default async function Page(){
           defaultValue={15} required/></label>
          <label>Reason<input name="reason" required maxLength={200}
           placeholder="Example: Previous room running long"/></label>
-         <button className="btn2 justify-center" disabled={!manageable}>Delay</button>
+         <SubmitButton className="btn2 justify-center" disabled={!manageable} pendingText="Delaying…">Delay</SubmitButton>
          <p className="muted text-sm">Start, check-in and room times move together.</p>
         </form>
         <form action={organizerUpdate} className="grid gap-3">
@@ -304,7 +305,7 @@ export default async function Page(){
          <label className="flex gap-2 items-start text-sm">
           <input type="checkbox" required style={{width:"auto",marginTop:3}}/>
           I understand players will see this cancellation.</label>
-         <button className="btn2 justify-center" disabled={!manageable}>Cancel tournament</button>
+         <SubmitButton className="btn2 justify-center" disabled={!manageable} pendingText="Cancelling…">Cancel tournament</SubmitButton>
         </form>
        </div>
        {!manageable&&<p className="muted text-sm mt-3">
@@ -333,7 +334,7 @@ export default async function Page(){
         </div>
         <label>Rules<textarea name="rules" rows={4} maxLength={4000}
          style={fieldStyle} defaultValue={t.rules}/></label>
-        <button className="btn justify-center">Save changes</button>
+        <SubmitButton className="btn justify-center" pendingText="Saving changes…">Save changes</SubmitButton>
        </form>
        :<p className="muted mt-3">A {t.status} tournament cannot be edited.</p>}
        {t.status==="draft"&&<form action={deleteTournament} className="mt-5 grid gap-3">
@@ -341,7 +342,7 @@ export default async function Page(){
         <label className="flex gap-2 items-start text-sm">
          <input type="checkbox" required style={{width:"auto",marginTop:3}}/>
          Delete this draft permanently. This only works while it has no registrations.</label>
-        <button className="btn2 justify-center">Delete draft</button>
+        <SubmitButton className="btn2 justify-center" pendingText="Deleting…">Delete draft</SubmitButton>
        </form>}
       </details>
 

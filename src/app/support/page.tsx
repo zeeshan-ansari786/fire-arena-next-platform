@@ -89,7 +89,7 @@ export default async function Page({searchParams}:
     {hasDatabase&&tickets.length===0&&!loadError&&
      <p className="muted mt-3">No tickets yet. Hopefully it stays that way.</p>}
     <div className="grid gap-3 mt-4">
-     {tickets.map(t=><Link key={t.id} href={`/support?ticket=${t.id}`}
+     {tickets.map(t=><Link key={t.id} href={`/support?ticket=${t.id}`} scroll={false}
        className="well block" aria-current={selected?.id===t.id?"true":undefined}
        style={selected?.id===t.id?{borderColor:"var(--border-strong)"}:undefined}>
        <b className="block">{t.subject}</b>

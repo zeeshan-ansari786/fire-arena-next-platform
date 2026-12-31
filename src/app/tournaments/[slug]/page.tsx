@@ -8,6 +8,7 @@ import {PLACEMENT_POINTS,formatIST} from "@/lib/domain";
 import {checkIn,cancelRegistration,joinTournament,toggleSave} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
+import {TournamentTabs} from "@/components/tournament-tabs";
 import {actionFor,competitionRanks,fieldCls,fieldStyle,getViewer,isDemo,roomCredentialsFor,roomWindow} from "../_server";
 
 const TABS=[["overview","Overview"],["participants","Participants"],["results","Results"],["rules","Rules & scoring"]] as const;
@@ -140,13 +141,8 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  </div>
  </div></section>
 
- <nav className="mt-8 flex flex-wrap gap-2" aria-label="Tournament sections">
-  {TABS.map(([v,l])=><Link key={v} href={`/tournaments/${slug}${v==="overview"?"":`?tab=${v}`}`}
-   aria-current={tab===v?"page":undefined} className={tab===v?"btn":"btn2"}>{l}</Link>)}
- </nav>
-
- <section className="panel mt-5 min-h-[320px] p-6 md:p-8">
- {tab==="overview"&&<div>
+ <TournamentTabs initial={tab} panels={{
+ overview:<div>
   <h2 className="text-2xl font-black">Overview</h2>
   <dl className="mt-5 grid gap-4 sm:grid-cols-2">
    {[["Mode / map",`${t.mode} · ${t.map}`],["Starts",startsAt?formatIST(startsAt):t.startsAt],
@@ -157,22 +153,20 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
    <div key={k} className="well"><dt className="muted text-sm">{k}</dt><dd className="font-bold mt-1">{v}</dd></div>)}
   </dl>
   <p className="muted mt-5 leading-relaxed">{t.description}</p>
- </div>}
-
- {tab==="participants"&&<div>
+ </div>,
+ participants:<div>
   <h2 className="text-2xl font-black">Participants</h2>
   <p className="muted mt-2">Nicknames and check-in state only. Game UIDs and emails are never shown to other players.</p>
   {demo?<p className="muted mt-5">Participant list needs the live database.</p>
   :participants.length===0?<p className="muted mt-5">No registrations yet — be the first to join.</p>
   :<ul className="mt-5 grid gap-3 sm:grid-cols-2">
-    {participants.map((p,i)=><li key={i} className="well flex items-center justify-between gap-3">
+    {participants.map((p)=><li key={`${p.username??p.name}-${p.nickname??""}`} className="well flex items-center justify-between gap-3">
      <span><b>{p.nickname||"Player"}</b>{p.isMine?" (you)":""}
       {p.profilePublic&&p.username?<span className="muted"> · <Link className="underline" href={`/profile/${encodeURIComponent(p.username)}`}>@{p.username}</Link></span>:null}</span>
      <span className="chip capitalize">{p.status}{p.checkedInAt?" · checked in":""}</span></li>)}
    </ul>}
- </div>}
-
- {tab==="results"&&<div>
+ </div>,
+ results:<div>
   <h2 className="text-2xl font-black">Results</h2>
   <p className="muted mt-2">Verified results only. Equal points and kills share the same rank.</p>
   {myProvisional?<p className="well mt-4">Your submitted result (#{myProvisional.placement??"—"}, {myProvisional.kills} kills, {myProvisional.points} pts) is <b>provisional</b> until an organizer verifies it.</p>:null}
@@ -186,9 +180,8 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
      <td className="py-3 pr-3">#{r.placement??"—"}</td><td className="py-3 pr-3">{r.kills}</td>
      <td className="py-3 pr-3 muted">{r.placementPoints} place + {r.killPoints} kills{r.penaltyPoints?` − ${r.penaltyPoints} penalty`:""}</td>
      <td className="py-3 font-black">{r.points}</td></tr>)}</tbody></table></div>}
- </div>}
-
- {tab==="rules"&&<div>
+ </div>,
+ rules:<div>
   <h2 className="text-2xl font-black">Rules &amp; scoring</h2>
   <p className="muted mt-4 whitespace-pre-line leading-relaxed">{t.rules||"Standard Fire Arena rules: join with your registered UID, no teaming or hacks, screenshot proof required for results, organizer decision is final on disputes."}</p>
   <h3 className="font-black text-lg mt-7">Placement points (br-v1)</h3>
@@ -201,6 +194,5 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
    <li>Results stay provisional until verified against screenshot proof.</li>
    <li>Room ID/password release only to confirmed, checked-in players, inside the release window.</li>
   </ul>
- </div>}
- </section>
+ </div>}} />
  </div>}

@@ -5,6 +5,7 @@ import {db} from "@/db";
 import * as s from "@/db/schema";
 import {ACHIEVEMENTS,formatIST} from "@/lib/domain";
 import {recentVerified,verifiedStats} from "../tournaments/_server";
+import {SubmitButton} from "@/components/submit-button";
 
 export type ProfileUser={id:string;name:string;username:string|null;bio:string|null;preferredMode:string|null;language:string|null;profilePublic:boolean;createdAt:Date};
 
@@ -32,7 +33,7 @@ export async function ProfileView({profile,viewerId}:{profile:ProfileUser;viewer
    <p className="muted mt-3 text-sm">{Number(followCounts[0][0]?.n??0)} followers · {Number(followCounts[1][0]?.n??0)} following</p>
    <div className="mt-6 flex flex-wrap gap-3">
     {viewerId&&!isOwn?<form action={toggleFollow}><input type="hidden" name="followingId" value={profile.id}/>
-      <button className="btn" type="submit" aria-pressed={isFollowing}>{isFollowing?"Following":"Follow"}</button></form>:null}
+      <SubmitButton className="btn" aria-pressed={isFollowing} pendingText="Saving…">{isFollowing?"Following":"Follow"}</SubmitButton></form>:null}
     {isOwn?<><Link className="btn2" href="/statistics">My statistics</Link><Link className="btn2" href="/my-matches">My Matches</Link></>:null}
    </div>
   </div></section>

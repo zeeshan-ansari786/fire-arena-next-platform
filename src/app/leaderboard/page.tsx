@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {FilterForm} from "@/components/filter-form";
 import {and,eq,sql} from "drizzle-orm";
 import {toggleFollow} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
@@ -58,19 +59,19 @@ export default async function Page({searchParams}:{searchParams:Promise<{mode?:s
  <p className="muted text-lg mt-3">Ranked by verified points, then kills, then wins. Equal points, kills and wins share the same rank. Provisional results never count.</p>
  </div></section>
 
- <form method="get" action="/leaderboard" className="panel mt-8 p-5 flex flex-wrap items-end gap-4" aria-label="Filter leaderboard">
+ <FilterForm className="panel mt-8 p-5 flex flex-wrap items-end gap-4" ariaLabel="Filter leaderboard">
   <label className="min-w-[200px]">Mode<select name="mode" defaultValue={mode} className={fieldCls} style={fieldStyle}>
    <option value="">All modes</option>{["Solo","Duo","Squad"].map(m=><option key={m} value={m}>{m}</option>)}</select></label>
   <button className="btn" type="submit">Apply</button>
-  {mode?<Link className="btn2" href="/leaderboard">Clear</Link>:null}
- </form>
+  {mode?<Link scroll={false} className="btn2" href="/leaderboard">Clear</Link>:null}
+ </FilterForm>
 
  <section className="panel mt-6 min-h-[320px] p-6 md:p-8">
  {!hasDatabase?<div className="text-center py-8"><h2 className="text-2xl font-black">No leaderboard in demo mode</h2>
    <p className="muted mt-2">No database is connected, so there are no verified results to rank. Demo players are never invented.</p>
    <Link className="btn mt-6" href="/tournaments">Browse demo tournaments</Link></div>
  :error?<div className="text-center py-8" role="alert"><h2 className="text-2xl font-black">Leaderboard could not be loaded</h2>
-   <p className="muted mt-2">Please retry in a moment.</p><Link className="btn mt-6" href={href(page)}>Retry</Link></div>
+   <p className="muted mt-2">Please retry in a moment.</p><Link className="btn mt-6" scroll={false} href={href(page)}>Retry</Link></div>
  :rows.length===0?<div className="text-center py-8"><h2 className="text-2xl font-black">No verified results{mode?` in ${mode}`:""} yet</h2>
    <p className="muted mt-2">Players appear here after their first result is verified.</p>
    <Link className="btn mt-6" href="/tournaments">Find a tournament</Link></div>
@@ -93,8 +94,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{mode?:s
  </section>
 
  {total>PAGE_SIZE?<nav className="mt-8 flex items-center justify-center gap-3" aria-label="Leaderboard pages">
-  {page>1?<Link className="btn2" href={href(page-1)}>← Previous</Link>:null}
+  {page>1?<Link className="btn2" scroll={false} href={href(page-1)}>← Previous</Link>:null}
   <span className="muted text-sm">Page {page} of {pages} · {total} ranked players</span>
-  {page<pages?<Link className="btn2" href={href(page+1)}>Next →</Link>:null}
+  {page<pages?<Link className="btn2" scroll={false} href={href(page+1)}>Next →</Link>:null}
  </nav>:null}
  </div>}

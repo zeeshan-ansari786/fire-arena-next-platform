@@ -6,6 +6,7 @@ import {markNotificationsRead} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 import {actionFor,getViewer,myRegistrations,verifiedStats} from "../tournaments/_server";
 
 export default async function Page(){
@@ -69,7 +70,7 @@ export default async function Page(){
     <div className="muted text-sm mt-1">{n.body}</div>
     <div className="muted text-xs mt-1">{formatIST(n.createdAt)}</div>
     {n.href?<Link className="underline text-sm font-bold" href={n.href}>Open</Link>:null}</li>)}</ul>
-    {unread?<form action={markNotificationsRead} className="mt-5"><button className="btn2" type="submit">Mark all read</button></form>:null}</>
+    {unread?<form action={markNotificationsRead} className="mt-5"><SubmitButton className="btn2" pendingText="Marking read…">Mark all read</SubmitButton></form>:null}</>
    :<p className="muted mt-3">No notifications yet. Slot, check-in and result updates will appear here.</p>}
   </section>
 

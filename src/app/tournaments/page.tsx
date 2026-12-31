@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {FilterForm} from "@/components/filter-form";
 import {eq} from "drizzle-orm";
 import {listTournaments} from "@/lib/tournaments";
 import {TournamentCard} from "@/components/tournament-card";
@@ -40,7 +41,7 @@ export default async function Page({searchParams}:{searchParams:Promise<SP>}){
  <h1 className="text-5xl md:text-6xl font-black mt-4">Tournaments</h1>
  <p className="muted text-lg mt-3">Solo, duo and squad custom rooms — check-in, timed room release, public points. Free entry, no real money.</p></div></section>
 
- <form method="get" action="/tournaments" className="panel mt-8 p-5 md:p-6" aria-label="Filter tournaments">
+ <FilterForm className="panel mt-8 p-5 md:p-6" ariaLabel="Filter tournaments">
   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
    <label className="lg:col-span-2">Search<input name="q" defaultValue={q} placeholder="Title, mode or map" maxLength={80}/></label>
    <label>Mode<select name="mode" defaultValue={mode} className={fieldCls} style={fieldStyle}><option value="">All modes</option>{modes.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
@@ -50,10 +51,10 @@ export default async function Page({searchParams}:{searchParams:Promise<SP>}){
   </div>
   <div className="mt-5 flex flex-wrap items-center gap-3">
    <button className="btn" type="submit">Apply filters</button>
-   {hasFilters?<Link className="btn2" href="/tournaments">Clear all</Link>:null}
+   {hasFilters?<Link scroll={false} className="btn2" href="/tournaments">Clear all</Link>:null}
    <span className="muted text-sm">Filters live in the URL — copy the link to share this exact view.</span>
   </div>
- </form>
+ </FilterForm>
 
  {source==="demo"?<div className="well mt-6" role="note"><b>Demo mode.</b> <span className="muted">No database is connected, so these are sample rooms for preview only. Joining, saving and room credentials need the live database.</span></div>:null}
 
@@ -61,19 +62,19 @@ export default async function Page({searchParams}:{searchParams:Promise<SP>}){
  {source==="error"?<section className="panel p-8 text-center" role="alert">
    <h2 className="text-2xl font-black">Tournaments could not be loaded</h2>
    <p className="muted mt-2">{error??"Tournament service unavailable. Please retry."}</p>
-   <Link className="btn mt-6" href={pageHref(page)}>Retry</Link></section>
+   <Link className="btn mt-6" scroll={false} href={pageHref(page)}>Retry</Link></section>
  :items.length===0?<section className="panel p-8 text-center">
    <h2 className="text-2xl font-black">No tournaments match</h2>
    <p className="muted mt-2">{hasFilters?"Try a different search, mode, map or status.":"No rooms are scheduled yet. Check back soon."}</p>
-   {hasFilters?<Link className="btn mt-6" href="/tournaments">Clear filters</Link>:null}</section>
+   {hasFilters?<Link scroll={false} className="btn mt-6" href="/tournaments">Clear filters</Link>:null}</section>
  :<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
    {items.map(t=><TournamentCard key={t.slug} t={t} saved={t.id?savedIds.has(t.id):false} canSave={Boolean(viewer&&t.id)}/>)}
   </div>}
  </div>
 
  {source!=="demo"&&source!=="error"&&(page>1||items.length>=24)?<nav className="mt-8 flex items-center justify-center gap-3" aria-label="Tournament pages">
-  {page>1?<Link className="btn2" href={pageHref(page-1)}>← Previous</Link>:null}
+  {page>1?<Link className="btn2" scroll={false} href={pageHref(page-1)}>← Previous</Link>:null}
   <span className="muted text-sm">Page {page}</span>
-  {items.length>=24?<Link className="btn2" href={pageHref(page+1)}>Next →</Link>:null}
+  {items.length>=24?<Link className="btn2" scroll={false} href={pageHref(page+1)}>Next →</Link>:null}
  </nav>:null}
  </div>}

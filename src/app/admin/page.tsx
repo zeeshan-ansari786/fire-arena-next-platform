@@ -134,7 +134,7 @@ export default async function Page({searchParams}:
 
   {isAdmin&&<>
    <nav aria-label="Admin sections" className="flex flex-wrap gap-2 mt-8">
-    {TABS.map(([id,label])=><Link key={id} href={`/admin?tab=${id}`}
+    {TABS.map(([id,label])=><Link key={id} href={`/admin?tab=${id}`} scroll={false}
       className={tab===id?"btn":"btn2"} style={{padding:"9px 16px"}}
       aria-current={tab===id?"page":undefined}>{label}</Link>)}
    </nav>
@@ -145,7 +145,7 @@ export default async function Page({searchParams}:
         ["Registrations",counts.registrations,"overview"],["Teams",counts.teams,"overview"],
         ["Provisional results",counts.provisional,"results"],["Open disputes",counts.disputes,"disputes"],
         ["Open support tickets",counts.support,"support"]] as const)
-      .map(([label,n,target])=><Link key={label} className="card" href={`/admin?tab=${target}`}>
+      .map(([label,n,target])=><Link key={label} className="card" href={`/admin?tab=${target}`} scroll={false}>
        <span className="muted text-sm">{label}</span>
        <b className="block text-4xl mt-2">{hasDatabase?n:"—"}</b></Link>)}
     </div>
@@ -214,7 +214,7 @@ export default async function Page({searchParams}:
       <Trophy size={22} style={{color:"var(--accent)"}}/> Results verification</h2>
      <div className="flex gap-2">
       {[["","All"],["provisional","Provisional"],["verified","Verified"]].map(([v,label])=>
-       <Link key={label} className="btn2" style={{padding:"8px 14px"}}
+       <Link key={label} className="btn2" style={{padding:"8px 14px"}} scroll={false}
         href={`/admin?tab=results${v?`&status=${v}`:""}`}>{label}</Link>)}
      </div>
     </div>
@@ -308,7 +308,7 @@ export default async function Page({searchParams}:
      {hasDatabase&&tickets.length===0&&!loadError&&
       <p className="muted mt-3">No support tickets yet.</p>}
      <div className="grid gap-3 mt-4">
-      {tickets.map(({t,player})=><Link key={t.id} href={`/admin?tab=support&ticket=${t.id}`}
+      {tickets.map(({t,player})=><Link key={t.id} href={`/admin?tab=support&ticket=${t.id}`} scroll={false}
         className="well block"
         style={selectedTicket?.id===t.id?{borderColor:"var(--border-strong)"}:undefined}>
         <b className="block">{t.subject}</b>

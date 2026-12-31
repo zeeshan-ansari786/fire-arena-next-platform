@@ -25,3 +25,7 @@ Updated: 2026-12-31 IST. Branch: `fire-arena/master-execution`. No remote push/d
 - Brevo asked for payment, so production mail no longer defaults to Brevo. `src/lib/mail.ts` now defaults to generic SMTP via nodemailer in production (`MAIL_MODE=smtp`, `SMTP_HOST/PORT/USER/PASS/FROM`, implicit TLS on port 465, STARTTLS on 587). Local catcher stays the non-production default. `MAIL_MODE=brevo` remains optional legacy only.
 - Free preset documented in `.env.example`: Mailjet free plan — host `in-v3.mailjet.com`, port 587, 6,000 emails/month, 200/day, no card. Owner action: create free Mailjet account, verify sender, put API key/secret + verified sender into Vercel env (never in chat/git), then real inbox OTP test. Any other free SMTP provider works with the same variables.
 - Remaining live-mail blocker is now free Mailjet account/sender setup + deploy approval, not Brevo payment.
+
+## Partial-update batch (31 Dec 2026)
+- FIXED tournament tabs/filters/leaderboard scroll reset, auth full reload, same-page link scroll, pending submit states, responsive overflow sampled routes.
+- Remaining: deploy approval, Chromium/WebKit/Lighthouse/real-device QA.

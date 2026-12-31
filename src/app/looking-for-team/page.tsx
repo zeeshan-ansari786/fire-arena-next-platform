@@ -9,6 +9,7 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {createLft} from "@/app/actions";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Looking for Team — Fire Arena",
@@ -96,7 +97,7 @@ export default async function Page({searchParams}:
        <label>Note (max 280 characters)
         <textarea name="note" maxLength={280} rows={3} style={selectStyle}
          placeholder="Example: Daily 8 PM squad, need rusher, mic on, serious for scrims."/></label>
-       <button className="btn justify-center">Post for 7 days</button>
+       <SubmitButton className="btn justify-center" pendingText="Posting…">Post for 7 days</SubmitButton>
       </form>
      </>
      :<div className="mt-4">
@@ -124,7 +125,7 @@ export default async function Page({searchParams}:
        <option value="">All languages</option>
        {LANGUAGES.map(l=><option key={l} value={l}>{l}</option>)}</select>
       <button className="btn2">Filter</button>
-      {(mode||language)&&<Link className="btn2" href="/looking-for-team">Clear</Link>}
+      {(mode||language)&&<Link className="btn2" href="/looking-for-team" scroll={false}>Clear</Link>}
      </form>
     </div>
     {hasDatabase&&posts.length===0&&!loadError&&
@@ -148,7 +149,7 @@ export default async function Page({searchParams}:
        Posted {formatIST(p.createdAt)} · expires {formatIST(p.expiresAt)}</p>
       {me?.id===p.userId&&<form action={deletePost} className="mt-4">
        <input type="hidden" name="id" value={p.id}/>
-       <button className="btn2" style={{padding:"8px 14px"}}>Delete my post</button></form>}
+       <SubmitButton className="btn2" style={{padding:"8px 14px"}} pendingText="Deleting…">Delete my post</SubmitButton></form>}
      </article>)}
     </div>
     <p className="muted text-sm mt-5">

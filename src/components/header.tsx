@@ -35,31 +35,31 @@ export async function Header(){
   ...(user?[{href:"/notifications",label:"Notifications",badge:unread},{href:"/support",label:"Support"}]
         :[{href:"/login",label:"Login"},{href:"/register",label:"Register"}]),
  ];
- return <header className="site-header"><div className="wrap flex h-[68px] items-center gap-3 md:gap-5">
-  <Link href="/" className="logo flex items-center gap-2.5 font-black text-lg md:text-xl whitespace-nowrap">
+ return <header className="site-header"><div className="wrap flex h-[68px] min-w-0 items-center gap-3 xl:gap-5">
+  <Link href="/" aria-label="Fire Arena home" className="logo flex min-h-11 shrink-0 items-center gap-2.5 font-black text-lg md:text-xl whitespace-nowrap">
    <span className="logo-mark grid h-10 w-10 place-items-center rounded-xl text-white shadow-lg"
     style={{background:"linear-gradient(135deg,#f97316,#7c3aed)"}}>FA</span>
-   <span>Fire <span style={{color:"var(--accent)"}}>Arena</span></span></Link>
-  <nav aria-label="Primary" className="hidden lg:flex gap-6 muted font-semibold">
+   <span className="hidden min-[480px]:inline">Fire <span style={{color:"var(--accent)"}}>Arena</span></span></Link>
+  <nav aria-label="Primary" className="hidden shrink-0 lg:flex gap-3 text-sm xl:gap-4 xl:text-base muted font-semibold">
    {desktop.map(l=><Link key={l.href} className="nav-link whitespace-nowrap" href={l.href}>{l.label}</Link>)}
   </nav>
-  <div className="ml-auto flex items-center gap-2">
+  <div className="ml-auto flex min-w-0 items-center gap-2">
    <SearchDialog/>
    <ThemeMenu/>
    {user?<>
-    <Link className="btn2 relative" style={{padding:10}} href="/notifications"
+    <Link className="btn2 relative min-h-11 min-w-11 shrink-0" style={{padding:10}} href="/notifications"
      aria-label={unread>0?`Notifications, ${unread} unread`:"Notifications"}>
      <Bell size={18}/>
      {unread>0&&<span aria-hidden="true" style={{position:"absolute",top:-5,right:-5,minWidth:20,height:20,
        padding:"0 5px",borderRadius:999,background:"var(--accent)",color:"#111827",fontSize:11,
        fontWeight:900,display:"grid",placeItems:"center"}}>{unread>99?"99+":unread}</span>}
     </Link>
-    <Link className="btn2 hide-mobile" style={{padding:"10px 14px"}} href="/dashboard">
+    <Link className="btn2 header-user min-w-0 truncate" style={{padding:"10px 14px"}} href="/dashboard">
      {user.username?`@${user.username}`:(user.name??"Dashboard")}</Link>
-    <SignOutButton/>
+    <SignOutButton wrapperClassName="hidden shrink-0 items-center gap-2 lg:inline-flex"/>
    </>:<>
-    <Link className="btn2 hide-mobile" href="/login">Login</Link>
-    <Link className="btn" style={{padding:"10px 14px"}} href="/register">Register</Link>
+    <Link className="btn2 header-auth shrink-0" href="/login">Login</Link>
+    <Link className="btn header-auth shrink-0" style={{padding:"10px 14px"}} href="/register">Register</Link>
    </>}
    <MobileNav links={mobile} userName={user?(user.username?`@${user.username}`:(user.name??"Player")):null}/>
   </div>
