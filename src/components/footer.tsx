@@ -20,10 +20,10 @@ export function Footer(){
  return <footer className="site-footer"><div className="wrap py-12">
   <div className="footer-panel p-6 sm:p-8 md:p-10"><div className="grid gap-6 md:grid-cols-5 md:gap-8">
    <div className="min-w-0 md:col-span-2">
-    <b className="text-xl">Fire <span style={{color:"var(--accent)"}}>Arena</span></b>
-    <p className="mt-3" style={{color:"#c9b8ec"}}>
+    <b className="text-xl">Fire <span className="text-accent">Arena</span></b>
+    <p className="mt-3 footer-muted">
      Free Fire custom-room tournaments with transparent points and verified results.</p>
-    <p className="mt-3 text-sm" style={{color:"#c9b8ec"}}>
+    <p className="mt-3 text-sm footer-muted">
      Staging build · real money disabled · free entry only</p>
     <button className="btn2 mt-4" onClick={()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>
      <ArrowUp size={16}/> Back to top</button>
@@ -35,7 +35,7 @@ export function Footer(){
    </nav>)}
   </div></div>
   <div ref={word} onMouseMove={move} className="giant-word mt-10 max-w-full overflow-hidden" aria-hidden="true">FIRE ARENA</div>
-  <div className="legal-bar mt-6 flex flex-wrap gap-2 justify-between px-5 py-4 text-sm" style={{color:"#c9b8ec"}}>
+  <div className="legal-bar footer-muted mt-6 flex flex-wrap gap-2 justify-between px-5 py-4 text-sm">
    <span className="min-w-0">© 2026 Fire Arena</span>
    <span className="flex min-w-0 flex-wrap gap-x-4">
     <Link className="footer-link" href="/guides">Fair play guides</Link>

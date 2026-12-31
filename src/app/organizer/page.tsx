@@ -16,8 +16,6 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Organizer — Fire Arena",
  description:"Create, publish and run your Fire Arena tournaments."};
 
-const fieldStyle={background:"var(--well)",border:"1px solid var(--border)",color:"var(--text)",
- borderRadius:14,padding:"13px 15px",width:"100%",marginTop:7} as const;
 const MODES=["Solo","Duo","Squad"];
 const MAPS=["Bermuda","Purgatory","Kalahari","Alpine","NeXTerra"];
 // India has no daylight saving, so IST wall time converts with a fixed +05:30 offset.
@@ -165,7 +163,7 @@ export default async function Page(){
  // eslint-disable-next-line react-hooks/purity -- server component request time
  const defaultStart=istInputValue(new Date(Date.now()+86400000));
 
- return <div className="wrap py-12">
+ return <div className="wrap density-compact py-12">
   <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/>
    <div className="relative">
     <span className="chip"><Megaphone size={14}/> Organizer</span>
@@ -176,10 +174,10 @@ export default async function Page(){
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so tournaments cannot be created or
    managed here. Nothing typed on this page will be saved.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
 
   {!me&&hasDatabase&&<section className="card mt-8 text-center p-10">
    <h2 className="font-black text-2xl">Login as an organizer</h2>
@@ -189,7 +187,7 @@ export default async function Page(){
 
   {me&&!isOrganizer&&<section className="card mt-8 p-10">
    <h2 className="font-black text-2xl flex items-center gap-2">
-    <ShieldAlert size={24} style={{color:"var(--accent)"}}/> Organizer role required</h2>
+    <ShieldAlert size={24} className="text-accent"/> Organizer role required</h2>
    <p className="muted mt-3 leading-relaxed">
     Your account role is <b>{me.role??"player"}</b>, so tournament creation is not available.
     This is a permission limit, not an error. Ask an admin to upgrade your account,
@@ -207,17 +205,17 @@ export default async function Page(){
       <label>Title<input name="title" required minLength={3} maxLength={100}
        placeholder="Example: Sunday Squad Scrims"/></label>
       <label>Description
-       <textarea name="description" rows={3} maxLength={2000} style={fieldStyle}
+       <textarea name="description" rows={3} maxLength={2000}
         placeholder="Who is this match for, and what should players expect?"/></label>
       <div className="grid grid-cols-2 gap-3">
-       <label>Mode<select name="mode" required style={fieldStyle} defaultValue="Squad">
+       <label>Mode<select name="mode" required defaultValue="Squad">
         {MODES.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-       <label>Map<select name="map" required style={fieldStyle} defaultValue="Bermuda">
+       <label>Map<select name="map" required defaultValue="Bermuda">
         {MAPS.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
       </div>
       <div className="grid grid-cols-2 gap-3">
        <label>Slots<input name="slots" type="number" required min={2} max={200} defaultValue={12}/></label>
-       <label>Publish as<select name="status" style={fieldStyle} defaultValue="draft">
+       <label>Publish as<select name="status" defaultValue="draft">
         <option value="draft">Draft (hidden)</option>
         <option value="open">Open for registration</option></select></label>
       </div>
@@ -226,7 +224,7 @@ export default async function Page(){
       <p className="muted text-sm">Check-in opens 30 minutes before start; the room releases
        10 minutes before. Entry is free and the prize is points-table standing.</p>
       <label>Rules
-       <textarea name="rules" rows={4} maxLength={4000} style={fieldStyle}
+       <textarea name="rules" rows={4} maxLength={4000}
         placeholder="Roster rule, substitutes, screenshot proof, dispute window…"/></label>
       <SubmitButton className="btn justify-center" pendingText="Creating tournament…">Create tournament</SubmitButton>
      </form>
@@ -262,12 +260,12 @@ export default async function Page(){
        {roomUpdatedAt&&<> · updated {formatIST(roomUpdatedAt)}</>}
        {" "}· password is never shown in this list</p>
       <div className="flex flex-wrap gap-3 mt-4">
-       <Link className="btn2" style={{padding:"8px 14px"}} href={`/tournaments/${t.slug}`}>
+       <Link className="btn2 btn-sm" href={`/tournaments/${t.slug}`}>
         Public page</Link>
        {t.status==="draft"&&<form action={organizerUpdate}>
         <input type="hidden" name="id" value={t.id}/>
         <input type="hidden" name="action" value="publish"/>
-        <SubmitButton className="btn" style={{padding:"9px 16px"}} pendingText="Publishing…">Publish</SubmitButton></form>}
+        <SubmitButton className="btn btn-sm" pendingText="Publishing…">Publish</SubmitButton></form>}
       </div>
 
       <details className="well mt-5">
@@ -303,7 +301,7 @@ export default async function Page(){
          <label>Reason<input name="reason" required maxLength={200}
           placeholder="Example: Not enough squads"/></label>
          <label className="flex gap-2 items-start text-sm">
-          <input type="checkbox" required style={{width:"auto",marginTop:3}}/>
+          <input type="checkbox" required/>
           I understand players will see this cancellation.</label>
          <SubmitButton className="btn2 justify-center" disabled={!manageable} pendingText="Cancelling…">Cancel tournament</SubmitButton>
         </form>
@@ -319,11 +317,11 @@ export default async function Page(){
         <label>Title<input name="title" required minLength={3} maxLength={100}
          defaultValue={t.title}/></label>
         <label>Description<textarea name="description" rows={3} maxLength={2000}
-         style={fieldStyle} defaultValue={t.description}/></label>
+         defaultValue={t.description}/></label>
         <div className="grid grid-cols-2 gap-3">
-         <label>Mode<select name="mode" required style={fieldStyle} defaultValue={t.mode}>
+         <label>Mode<select name="mode" required defaultValue={t.mode}>
           {MODES.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-         <label>Map<select name="map" required style={fieldStyle} defaultValue={t.map}>
+         <label>Map<select name="map" required defaultValue={t.map}>
           {MAPS.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -333,14 +331,14 @@ export default async function Page(){
           defaultValue={istInputValue(t.startsAt)}/></label>
         </div>
         <label>Rules<textarea name="rules" rows={4} maxLength={4000}
-         style={fieldStyle} defaultValue={t.rules}/></label>
+         defaultValue={t.rules}/></label>
         <SubmitButton className="btn justify-center" pendingText="Saving changes…">Save changes</SubmitButton>
        </form>
        :<p className="muted mt-3">A {t.status} tournament cannot be edited.</p>}
        {t.status==="draft"&&<form action={deleteTournament} className="mt-5 grid gap-3">
         <input type="hidden" name="id" value={t.id}/>
         <label className="flex gap-2 items-start text-sm">
-         <input type="checkbox" required style={{width:"auto",marginTop:3}}/>
+         <input type="checkbox" required/>
          Delete this draft permanently. This only works while it has no registrations.</label>
         <SubmitButton className="btn2 justify-center" pendingText="Deleting…">Delete draft</SubmitButton>
        </form>}

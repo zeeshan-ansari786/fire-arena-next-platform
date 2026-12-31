@@ -6,8 +6,8 @@ import {getSession} from "@/lib/auth";
 import {nextAction,type NextAction} from "@/lib/domain";
 
 export const isDemo = () => !hasDatabase || process.env.DEMO_MODE === "true";
-export const fieldCls = "w-full mt-[7px] rounded-[14px] border px-[15px] py-[13px]";
-export const fieldStyle = {background:"var(--well)",borderColor:"var(--border)",color:"var(--text)"} as const;
+/* Shared form-field class; geometry/colours live in globals.css (.field). */
+export const fieldCls = "field";
 
 export type Viewer = {id:string;name:string;email:string;username?:string|null;gameUid?:string|null;bio?:string|null;preferredMode?:string|null;language?:string|null;profilePublic?:boolean;role?:string;banned?:boolean};
 

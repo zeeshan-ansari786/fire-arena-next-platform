@@ -8,5 +8,5 @@ export function FilterForm({children,className,ariaLabel}:{children:ReactNode;cl
   onSubmit={(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();go(e.currentTarget);}}
   onChange={(e)=>{const el=e.target as HTMLElement;if(el.tagName==="SELECT")go(el.closest("form")!);}}
   onInput={(e)=>{const el=e.target as HTMLInputElement;if(el.type!=="search"&&el.name!=="q")return;if(timer.current)clearTimeout(timer.current);const f=el.closest("form")!;timer.current=setTimeout(()=>go(f),350);}}>
-  {children}{pending?<span className="muted text-sm" role="status">Updating…</span>:null}</form>;
+  {children}{pending?<span className="muted text-sm inline-flex items-center gap-2" role="status"><span className="spinner" aria-hidden="true"/>Updating…</span>:null}</form>;
 }

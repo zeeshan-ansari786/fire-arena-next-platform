@@ -9,7 +9,7 @@ import {checkIn,cancelRegistration,joinTournament,toggleSave} from "@/app/action
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {TournamentTabs} from "@/components/tournament-tabs";
-import {actionFor,competitionRanks,fieldCls,fieldStyle,getViewer,isDemo,roomCredentialsFor,roomWindow} from "../_server";
+import {actionFor,competitionRanks,fieldCls,getViewer,isDemo,roomCredentialsFor,roomWindow} from "../_server";
 
 const TABS=[["overview","Overview"],["participants","Participants"],["results","Results"],["rules","Rules & scoring"]] as const;
 type Tab=typeof TABS[number][0];
@@ -73,6 +73,21 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  const win=row?roomWindow(row):null;
  const joinOpen=row?["open","checkin"].includes(row.status)&&(!row.registrationClosesAt||now<row.registrationClosesAt):t.status==="open";
  const ranks=competitionRanks(verified,r=>`${r.points}:${r.kills}`);
+ // Match timeline derived only from server/demo state already on this page.
+ const checkinAt=row?.checkinOpensAt??(startsAt?new Date(startsAt.getTime()-30*60000):null);
+ const cancelled=t.status==="cancelled"||row?.status==="cancelled";
+ const timeline:{label:string;meta:string;state:"done"|"current"|"upcoming"|"blocked"}[]=[
+  {label:"Registration",meta:row?.registrationClosesAt?`Closes ${formatIST(row.registrationClosesAt)}`:joinOpen?"Open now":"Closed",
+   state:cancelled?"blocked":joinOpen?"current":"done"},
+  {label:"Check-in",meta:mine?.checkedInAt?`Checked in ${formatIST(mine.checkedInAt)}`:checkinAt?`Opens ${formatIST(checkinAt)}`:"30 min before start",
+   state:cancelled?"blocked":mine?.checkedInAt?"done":checkinAt&&now>=checkinAt&&(!startsAt||now<startsAt)?"current":"upcoming"},
+  {label:"Room release",meta:room?"Released to you":win?formatIST(win.release):"10 min before start, checked-in only",
+   state:cancelled?"blocked":room?"done":win&&now>=win.release?"current":"upcoming"},
+  {label:"Match start",meta:startsAt?formatIST(startsAt):t.startsAt,
+   state:cancelled?"blocked":startsAt&&now>=startsAt?"done":win&&now>=win.release?"current":"upcoming"},
+  {label:"Results",meta:verified.length?"Verified results published":t.status==="completed"?"Verification pending":"After the match",
+   state:cancelled?"blocked":verified.length?"done":t.status==="completed"?"current":"upcoming"},
+ ];
  const idempotencyKey=randomUUID();
 
  return <div className="wrap py-12">
@@ -81,29 +96,38 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  <span className="chip chip-live capitalize">{t.mode} · {t.map} · {t.status}{demo?" · demo":""}</span>
  <h1 className="text-5xl md:text-6xl font-black mt-4">{t.title}</h1>
  <p className="muted text-lg leading-relaxed mt-3 max-w-2xl">{t.description}</p>
- <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-9">
+ <div className="num grid grid-cols-2 md:grid-cols-4 gap-4 mt-9">
   {[[t.entry,"Entry"],[`${registered}/${t.slots}`,"Confirmed slots"],[t.startsAt,"Starts (IST)"],[teamSize>1?`Team of ${teamSize}`:"Solo","Format"]].map(([a,b])=>
   <div key={b} className="well"><b className="text-lg">{a}</b><div className="muted mt-1">{b}</div></div>)}
  </div>
  <div className="well mt-5"><div className="flex justify-between text-sm"><b>Slots filling</b><span className="muted">{pct}% · {Math.max(0,t.slots-registered)} left{registered>=t.slots?" · waitlist open":""}</span></div>
  <div className="slot-bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="slot-fill" style={{width:`${pct}%`}}/></div></div>
- {row?.delayReason?<p className="well mt-5" role="status"><b>Delayed:</b> {row.delayReason}</p>:null}
- {row?.cancelReason?<p className="well mt-5" role="status"><b>Cancelled:</b> {row.cancelReason}</p>:null}
- {loadError?<p className="well mt-5" role="alert">Live details (participants, results, your registration) could not be loaded. Refresh to retry — nothing was changed.</p>:null}
+ <div className="well mt-5"><h2 className="font-black text-lg">Match timeline</h2>
+ <ol className="timeline mt-4" aria-label="Match timeline">
+  {timeline.map(step=><li key={step.label} className={`timeline-step is-${step.state}`}
+    aria-current={step.state==="current"?"step":undefined}>
+   <span className="timeline-marker" aria-hidden="true">{step.state==="done"?"✓":step.state==="blocked"?"!":""}</span>
+   <span className="min-w-0"><span className="timeline-label block">{step.label}
+    <span className="sr-only"> ({step.state})</span></span>
+   <span className="timeline-meta block">{step.meta}</span></span></li>)}
+ </ol></div>
+ {row?.delayReason?<p className="alert alert-warning mt-5" role="status"><b>Delayed:</b> {row.delayReason}</p>:null}
+ {row?.cancelReason?<p className="alert alert-error mt-5" role="status"><b>Cancelled:</b> {row.cancelReason}</p>:null}
+ {loadError?<p className="alert alert-error mt-5" role="alert">Live details (participants, results, your registration) could not be loaded. Refresh to retry — nothing was changed.</p>:null}
 
  {/* Next action / join */}
  <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-start">
-  <div className="well">
+  <div className="well next-action">
    <h2 className="font-black text-xl">Your next step</h2>
    {demo?<p className="muted mt-2">Demo preview only — joining, check-in and room credentials need the live database and a signed-in account.</p>
    :!viewer?<><p className="muted mt-2">Sign in to join{registered>=t.slots?" the waitlist":""}, check in and receive room details at release time.</p>
      <Link className="btn mt-4" href={`/login?returnTo=${encodeURIComponent(`/tournaments/${slug}`)}`}>Login to join</Link></>
    :mine&&mine.status!=="cancelled"?<>
-     <p className="mt-2"><span className="chip capitalize">{mine.status}</span>{" "}
+     <p className="mt-2"><span className={`badge capitalize ${mine.status==="confirmed"?"badge-success":mine.status==="waitlisted"?"badge-warning":""}`}>{mine.status}</span>{" "}
      <span className="muted">{mine.checkedInAt?`Checked in ${formatIST(mine.checkedInAt)}`:"Not checked in yet"}{mine.status==="waitlisted"&&mine.waitlistPosition?` · waitlist #${mine.waitlistPosition}`:""}</span></p>
      {next?<p className="muted mt-2">{next.label}{next.at?` (${formatIST(next.at)})`:""}</p>:null}
      <div className="mt-4 flex flex-wrap gap-3">
-      {mine.status==="confirmed"&&!mine.checkedInAt?<form action={checkIn}><input type="hidden" name="id" value={mine.id}/><button className="btn" type="submit">Check in</button></form>:null}
+      {mine.status==="confirmed"&&!mine.checkedInAt?<form action={checkIn}><input type="hidden" name="id" value={mine.id}/><button className="btn btn-lg" type="submit">Check in</button></form>:null}
       <Link className="btn2" href="/my-matches">Open in My Matches</Link>
       <form action={cancelRegistration}><input type="hidden" name="id" value={mine.id}/><button className="btn2" type="submit">Cancel registration</button></form>
      </div></>
@@ -113,9 +137,9 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
      <label>Your Free Fire UID<input name="gameUid" required pattern="[0-9]{5,20}" inputMode="numeric" defaultValue={viewer.gameUid??""} placeholder="e.g. 123456789"/></label>
      <label>Your in-game nickname<input name="nickname" required minLength={2} maxLength={40} placeholder="Nickname shown in room"/></label>
      {teamSize>1?<label className="sm:col-span-2">Teammates — {teamSize-1} required, one per line: <span className="muted">UID Nickname</span>
-       <textarea name="roster" required rows={teamSize-1} className={fieldCls} style={fieldStyle} placeholder={"234567890 TeammateOne\n345678901 TeammateTwo"}/></label>:null}
+       <textarea name="roster" required rows={teamSize-1} className={fieldCls} placeholder={"234567890 TeammateOne\n345678901 TeammateTwo"}/></label>:null}
      <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-      <button className="btn" type="submit">{registered>=t.slots?"Join waitlist":"Join free"}</button>
+      <button className="btn btn-lg" type="submit">{registered>=t.slots?"Join waitlist":"Join free"}</button>
       <span className="muted text-sm">Double-tapping Join is safe — one registration per account.</span>
      </div></form>
    :<p className="muted mt-2">Registration is closed for this tournament{t.status==="completed"?" — see Results":""}.</p>}
@@ -125,11 +149,11 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  </div>
 
  {/* Room credentials: rendered only when the server check passed */}
- <div className="well mt-5">
+ <div className={`well mt-5${room?" next-action":""}`}>
   <h2 className="font-black text-xl flex items-center gap-2">{room?<KeyRound size={20}/>:<Lock size={20}/>} Room details</h2>
   {room?<div className="mt-3 grid gap-3 sm:grid-cols-2">
-    <div><div className="muted text-sm">Room ID</div><b className="text-2xl tracking-wide select-all">{room.roomId}</b></div>
-    <div><div className="muted text-sm">Password</div><b className="text-2xl tracking-wide select-all">{room.roomPassword}</b></div>
+    <div><div className="muted text-sm">Room ID</div><b className="num text-2xl tracking-wide select-all break-all">{room.roomId}</b></div>
+    <div><div className="muted text-sm">Password</div><b className="num text-2xl tracking-wide select-all break-all">{room.roomPassword}</b></div>
     <p className="muted text-sm sm:col-span-2">Only for you — do not share. Access is logged.</p></div>
   :<p className="muted mt-2">{demo?"Hidden in demo mode."
      :!viewer?"Sign in, join and check in to see room details at release time."
@@ -158,12 +182,12 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
   <h2 className="text-2xl font-black">Participants</h2>
   <p className="muted mt-2">Nicknames and check-in state only. Game UIDs and emails are never shown to other players.</p>
   {demo?<p className="muted mt-5">Participant list needs the live database.</p>
-  :participants.length===0?<p className="muted mt-5">No registrations yet — be the first to join.</p>
+  :participants.length===0?<p className="state state-empty mt-5"><b>No registrations yet</b><br/>Be the first to join from “Your next step” above.</p>
   :<ul className="mt-5 grid gap-3 sm:grid-cols-2">
     {participants.map((p)=><li key={`${p.username??p.name}-${p.nickname??""}`} className="well flex items-center justify-between gap-3">
      <span><b>{p.nickname||"Player"}</b>{p.isMine?" (you)":""}
       {p.profilePublic&&p.username?<span className="muted"> · <Link className="underline" href={`/profile/${encodeURIComponent(p.username)}`}>@{p.username}</Link></span>:null}</span>
-     <span className="chip capitalize">{p.status}{p.checkedInAt?" · checked in":""}</span></li>)}
+     <span className={`badge capitalize shrink-0 ${p.checkedInAt?"badge-success":p.status==="waitlisted"?"badge-warning":""}`}>{p.status}{p.checkedInAt?" · checked in":""}</span></li>)}
    </ul>}
  </div>,
  results:<div>
@@ -171,10 +195,10 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
   <p className="muted mt-2">Verified results only. Equal points and kills share the same rank.</p>
   {myProvisional?<p className="well mt-4">Your submitted result (#{myProvisional.placement??"—"}, {myProvisional.kills} kills, {myProvisional.points} pts) is <b>provisional</b> until an organizer verifies it.</p>:null}
   {demo?<p className="muted mt-5">Results need the live database.</p>
-  :verified.length===0?<p className="muted mt-5">No verified results yet{t.status==="completed"?" — verification is pending.":" — results appear after the match is verified."}</p>
-  :<div className="mt-5 overflow-x-auto"><table className="w-full min-w-[560px] text-left">
+  :verified.length===0?<p className="state state-empty mt-5">No verified results yet{t.status==="completed"?" — verification is pending.":" — results appear after the match is verified."}</p>
+  :<div className="table-wrap mt-5"><table className="data-table min-w-[560px]">
     <thead><tr className="muted text-sm"><th className="py-2 pr-3">Rank</th><th className="py-2 pr-3">Player</th><th className="py-2 pr-3">Placement</th><th className="py-2 pr-3">Kills</th><th className="py-2 pr-3">Breakdown</th><th className="py-2">Points</th></tr></thead>
-    <tbody>{verified.map((r,i)=><tr key={r.id} className="border-t" style={{borderColor:"var(--border)"}}>
+    <tbody>{verified.map((r,i)=><tr key={r.id}>
      <td className="py-3 pr-3 font-black">{ranks[i]}</td>
      <td className="py-3 pr-3">{r.profilePublic&&r.username?<Link className="underline font-bold" href={`/profile/${encodeURIComponent(r.username)}`}>{r.name}</Link>:<span className="font-bold">{r.profilePublic?r.name:"Private player"}</span>}</td>
      <td className="py-3 pr-3">#{r.placement??"—"}</td><td className="py-3 pr-3">{r.kills}</td>
@@ -186,7 +210,7 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
   <p className="muted mt-4 whitespace-pre-line leading-relaxed">{t.rules||"Standard Fire Arena rules: join with your registered UID, no teaming or hacks, screenshot proof required for results, organizer decision is final on disputes."}</p>
   <h3 className="font-black text-lg mt-7">Placement points (br-v1)</h3>
   <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-8">
-   {Object.entries(PLACEMENT_POINTS).map(([place,pts])=><div key={place} className="well text-center"><b>#{place}</b><div className="muted text-sm mt-1">{pts} pts</div></div>)}
+   {Object.entries(PLACEMENT_POINTS).map(([place,pts])=><div key={place} className="well num text-center"><b>#{place}</b><div className="muted text-sm mt-1">{pts} pts</div></div>)}
   </div>
   <ul className="muted mt-5 list-disc space-y-2 pl-5 leading-relaxed">
    <li>Each kill = 1 point. Placements below #8 score 0 placement points.</li>

@@ -15,8 +15,6 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Looking for Team — Fire Arena",
  description:"Find duo and squad teammates by mode, role and language."};
 
-const selectStyle={background:"var(--well)",border:"1px solid var(--border)",color:"var(--text)",
- borderRadius:14,padding:"13px 15px",width:"100%",marginTop:7} as const;
 const MODES=["Solo","Duo","Squad"];
 const ROLES=["Rusher","Sniper","Support","All-rounder","Captain / IGL"];
 const LANGUAGES=["Hindi","English","Hinglish","Gujarati","Other"];
@@ -73,11 +71,11 @@ export default async function Page({searchParams}:
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so posts cannot be loaded or saved here.
    This is an honest empty state, not demo data.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
-  {me?.banned&&<p className="well mt-6" role="alert">
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
+  {me?.banned&&<p className="alert alert-error mt-6" role="alert">
    Your account is restricted, so posting is blocked. Contact support if you think this is a mistake.</p>}
 
   <div className="grid lg:grid-cols-3 gap-5 mt-8 items-start">
@@ -88,14 +86,14 @@ export default async function Page({searchParams}:
        You already have {myActive.length} active post{myActive.length===1?"":"s"}.
        Delete the old one below before posting again, so captains see one clear post.</p>}
       <form action={createLft} className="grid gap-4 mt-4">
-       <label>Mode<select name="mode" required style={selectStyle} defaultValue="Squad">
+       <label>Mode<select name="mode" required className="field" defaultValue="Squad">
         {MODES.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-       <label>Your role<select name="role" style={selectStyle} defaultValue="All-rounder">
+       <label>Your role<select name="role" className="field" defaultValue="All-rounder">
         {ROLES.map(r=><option key={r} value={r}>{r}</option>)}</select></label>
-       <label>Voice language<select name="language" style={selectStyle} defaultValue="Hindi">
+       <label>Voice language<select name="language" className="field" defaultValue="Hindi">
         {LANGUAGES.map(l=><option key={l} value={l}>{l}</option>)}</select></label>
        <label>Note (max 280 characters)
-        <textarea name="note" maxLength={280} rows={3} style={selectStyle}
+        <textarea name="note" maxLength={280} rows={3} className="field"
          placeholder="Example: Daily 8 PM squad, need rusher, mic on, serious for scrims."/></label>
        <SubmitButton className="btn justify-center" pendingText="Posting…">Post for 7 days</SubmitButton>
       </form>
@@ -117,11 +115,11 @@ export default async function Page({searchParams}:
      <h2 className="font-black text-2xl">Players looking now</h2>
      <form method="get" className="flex flex-wrap gap-2" role="search" aria-label="Filter posts">
       <select name="mode" defaultValue={mode} aria-label="Filter by mode"
-       style={{...selectStyle,width:"auto",marginTop:0,padding:"10px 12px"}}>
+       className="field field-inline">
        <option value="">All modes</option>
        {MODES.map(m=><option key={m} value={m}>{m}</option>)}</select>
       <select name="language" defaultValue={language} aria-label="Filter by language"
-       style={{...selectStyle,width:"auto",marginTop:0,padding:"10px 12px"}}>
+       className="field field-inline">
        <option value="">All languages</option>
        {LANGUAGES.map(l=><option key={l} value={l}>{l}</option>)}</select>
       <button className="btn2">Filter</button>
@@ -149,7 +147,7 @@ export default async function Page({searchParams}:
        Posted {formatIST(p.createdAt)} · expires {formatIST(p.expiresAt)}</p>
       {me?.id===p.userId&&<form action={deletePost} className="mt-4">
        <input type="hidden" name="id" value={p.id}/>
-       <SubmitButton className="btn2" style={{padding:"8px 14px"}} pendingText="Deleting…">Delete my post</SubmitButton></form>}
+       <SubmitButton className="btn2 btn-sm" pendingText="Deleting…">Delete my post</SubmitButton></form>}
      </article>)}
     </div>
     <p className="muted text-sm mt-5">

@@ -58,10 +58,10 @@ export default async function Page(){
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so notifications cannot be loaded here.
    This is an honest empty state, not demo data.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
 
   {!me&&hasDatabase&&<section className="card mt-8 text-center p-10">
    <h2 className="font-black text-2xl">Login to see your notifications</h2>
@@ -90,10 +90,10 @@ export default async function Page(){
      <h2 className="font-black text-xl mt-3">{n.title}</h2>
      <p className="muted leading-relaxed mt-1">{n.body}</p>
      <div className="flex flex-wrap gap-3 mt-4">
-      {href&&<Link className="btn2" style={{padding:"8px 14px"}} href={href}>Open</Link>}
+      {href&&<Link className="btn2 btn-sm" href={href}>Open</Link>}
       {!n.readAt&&<form action={markOneRead}>
        <input type="hidden" name="id" value={n.id}/>
-       <SubmitButton className="btn2" style={{padding:"8px 14px"}} pendingText="Marking…">Mark read</SubmitButton></form>}
+       <SubmitButton className="btn2 btn-sm" pendingText="Marking…">Mark read</SubmitButton></form>}
      </div>
     </article>;})}
   </div>}

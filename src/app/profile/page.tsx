@@ -4,7 +4,7 @@ import {eq} from "drizzle-orm";
 import {updateProfile} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
-import {fieldCls,fieldStyle,getViewer} from "../tournaments/_server";
+import {fieldCls,getViewer} from "../tournaments/_server";
 import {ProfileView} from "./_profile-view";
 import {SubmitButton} from "@/components/submit-button";
 
@@ -32,13 +32,13 @@ export default async function Page(){
    <label>Display name<input name="name" required maxLength={80} defaultValue={me.name}/></label>
    <label>Username<input name="username" maxLength={40} pattern="[A-Za-z0-9_.-]+" defaultValue={me.username??""} placeholder="for /profile/username"/></label>
    <label>Free Fire UID (private)<input name="gameUid" pattern="[0-9]{5,20}" inputMode="numeric" defaultValue={me.gameUid??""}/></label>
-   <label>Preferred mode<select name="preferredMode" defaultValue={me.preferredMode??""} className={fieldCls} style={fieldStyle}>
+   <label>Preferred mode<select name="preferredMode" defaultValue={me.preferredMode??""} className={fieldCls}>
      <option value="">No preference</option>{["Solo","Duo","Squad"].map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-   <label>Language<select name="language" defaultValue={me.language??"en"} className={fieldCls} style={fieldStyle}>
+   <label>Language<select name="language" defaultValue={me.language??"en"} className={fieldCls}>
      <option value="en">English</option><option value="hi">Hindi / Hinglish</option><option value="gu">Gujarati</option></select></label>
-   <label className="flex items-center gap-3 pt-8"><input type="checkbox" name="profilePublic" defaultChecked={me.profilePublic} style={{width:"auto",marginTop:0}}/>
+   <label className="flex items-center gap-3 pt-8"><input type="checkbox" name="profilePublic" defaultChecked={me.profilePublic}/>
      Public profile (stats visible to everyone)</label>
-   <label className="sm:col-span-2">Bio<textarea name="bio" rows={3} maxLength={280} defaultValue={me.bio??""} className={fieldCls} style={fieldStyle} placeholder="Tell other players about your play style"/></label>
+   <label className="sm:col-span-2">Bio<textarea name="bio" rows={3} maxLength={280} defaultValue={me.bio??""} className={fieldCls} placeholder="Tell other players about your play style"/></label>
    <div className="sm:col-span-2"><SubmitButton className="btn" pendingText="Saving profile…">Save profile</SubmitButton></div>
   </form>
  </section>

@@ -4,7 +4,7 @@ import {and,eq,sql} from "drizzle-orm";
 import {toggleFollow} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
-import {competitionRanks,fieldCls,fieldStyle,getViewer,pageParam} from "../tournaments/_server";
+import {competitionRanks,fieldCls,getViewer,pageParam} from "../tournaments/_server";
 
 const PAGE_SIZE=20;
 type Row={userId:string;name:string;username:string|null;profilePublic:boolean;points:number;kills:number;wins:number;matches:number;bestPlacement:number|null};
@@ -55,12 +55,12 @@ export default async function Page({searchParams}:{searchParams:Promise<{mode?:s
  return <div className="wrap py-12">
  <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/><div className="relative">
  <span className="chip chip-live">Verified results only</span>
- <h1 className="text-5xl md:text-6xl font-black mt-4">Leaderboard</h1>
+ <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mt-4">Leaderboard</h1>
  <p className="muted text-lg mt-3">Ranked by verified points, then kills, then wins. Equal points, kills and wins share the same rank. Provisional results never count.</p>
  </div></section>
 
  <FilterForm className="panel mt-8 p-5 flex flex-wrap items-end gap-4" ariaLabel="Filter leaderboard">
-  <label className="min-w-[200px]">Mode<select name="mode" defaultValue={mode} className={fieldCls} style={fieldStyle}>
+  <label className="min-w-[200px]">Mode<select name="mode" defaultValue={mode} className={fieldCls}>
    <option value="">All modes</option>{["Solo","Duo","Squad"].map(m=><option key={m} value={m}>{m}</option>)}</select></label>
   <button className="btn" type="submit">Apply</button>
   {mode?<Link scroll={false} className="btn2" href="/leaderboard">Clear</Link>:null}
@@ -75,9 +75,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{mode?:s
  :rows.length===0?<div className="text-center py-8"><h2 className="text-2xl font-black">No verified results{mode?` in ${mode}`:""} yet</h2>
    <p className="muted mt-2">Players appear here after their first result is verified.</p>
    <Link className="btn mt-6" href="/tournaments">Find a tournament</Link></div>
- :<div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left">
+ :<div className="table-wrap"><table className="data-table min-w-[680px]">
    <thead><tr className="muted text-sm"><th className="py-2 pr-3">Rank</th><th className="py-2 pr-3">Player</th><th className="py-2 pr-3">Points</th><th className="py-2 pr-3">Kills</th><th className="py-2 pr-3">Wins</th><th className="py-2 pr-3">Matches</th><th className="py-2 pr-3">Best</th><th className="py-2">Follow</th></tr></thead>
-   <tbody>{rows.map((r,i)=><tr key={r.userId} className="border-t" style={{borderColor:"var(--border)"}}>
+   <tbody>{rows.map((r,i)=><tr key={r.userId}>
     <td className="py-3 pr-3 font-black text-lg">{ranks[i]}</td>
     <td className="py-3 pr-3">{r.profilePublic
       ?<>{r.username?<Link className="underline font-bold" href={`/profile/${encodeURIComponent(r.username)}`}>{r.name}</Link>:<span className="font-bold">{r.name}</span>}

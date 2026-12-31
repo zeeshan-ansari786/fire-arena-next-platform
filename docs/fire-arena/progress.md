@@ -29,3 +29,9 @@ Updated: 2026-12-31 IST. Branch: `fire-arena/master-execution`. No remote push/d
 ## Partial-update batch (31 Dec 2026)
 - FIXED tournament tabs/filters/leaderboard scroll reset, auth full reload, same-page link scroll, pending submit states, responsive overflow sampled routes.
 - Remaining: deploy approval, Chromium/WebKit/Lighthouse/real-device QA.
+
+## ThemeKit local-equivalents QA (31 Dec 2026)
+- Package decision unchanged: `@truevalue-products/platform-shell` 1.2.0 unavailable/private, NOT installed/imported; original local equivalents only (globals.css tokens/components). Register R001–R209: Adopt 59 + Adapt 118 + Retain 8 + Exclude 24 = 209.
+- QA run on uncommitted diff, prod build + demo/no-DB, Firefox headless: 40 theme screenshots (5 routes × 4 themes × 390x844/1366x768), 48 overflow combos all 0px, typecheck/Vitest 18/18/lint 0 errors/build/E2E 1/1 PASS. Evidence `docs/fire-arena/screenshots/themekit-qa/` (+ qa-report.json, extra-report.json).
+- Fixed 5 defects: cookie theme overwritten by hydration fallback; duplicate theme-menu aria-label breaking getByLabel/E2E; Escape reopening theme menu via focus-open; mobile h1/stat mid-word breaks; Emerald button contrast 2.54→5.34:1.
+- A01–A24: PASS 2 (A04, A17), PARTIAL 15, BLOCKED 5 (A07, A12, A13, A20, A23 — need DB/auth fixtures), NOT TESTED 2 (A08, A15). Full table in verification.md. Remaining: authenticated DB run for registration/tab form preservation and role/state tests, fresh-copy install, rollback rehearsal, Chromium/WebKit, real devices.

@@ -12,8 +12,6 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Support — Fire Arena",
  description:"Open a support ticket for match, account, team or result problems."};
 
-const fieldStyle={background:"var(--well)",border:"1px solid var(--border)",color:"var(--text)",
- borderRadius:14,padding:"13px 15px",width:"100%",marginTop:7} as const;
 
 export default async function Page({searchParams}:
  {searchParams:Promise<{ticket?:string}>}){
@@ -54,11 +52,11 @@ export default async function Page({searchParams}:
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so tickets cannot be loaded or saved here.
    Nothing you type on this page will be stored until the database is connected.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
-  {me?.banned&&<p className="well mt-6" role="alert">
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
+  {me?.banned&&<p className="alert alert-error mt-6" role="alert">
    Your account is restricted. You can still read your tickets; new actions may be blocked.</p>}
   {me?.role==="admin"&&<p className="well mt-6">
    You are an admin. This page shows your own tickets — handle player tickets in the{" "}
@@ -78,7 +76,7 @@ export default async function Page({searchParams}:
       <label>Subject<input name="subject" required minLength={3} maxLength={120}
        placeholder="Example: Room not visible — Squad Scrims Night"/></label>
       <label>What happened?
-       <textarea name="body" required minLength={3} maxLength={2000} rows={5} style={fieldStyle}
+       <textarea name="body" required minLength={3} maxLength={2000} rows={5}
         placeholder="Tournament name, your game UID, what you expected, and what actually happened."/></label>
       <button className="btn justify-center"><Send size={16}/> Send ticket</button>
       <p className="muted text-sm">One ticket per problem. Never share your password or OTP in a ticket.</p>
@@ -123,10 +121,10 @@ export default async function Page({searchParams}:
      {hasDatabase&&<form action={replySupport} className="grid gap-4 mt-6">
       <input type="hidden" name="ticketId" value={selected.id}/>
       <label>Reply
-       <textarea name="body" required minLength={1} maxLength={2000} rows={4} style={fieldStyle}
+       <textarea name="body" required minLength={1} maxLength={2000} rows={4}
         placeholder="Add details, answer the support question, or confirm the problem is solved."/></label>
       <label>Ticket status after this reply
-       <select name="status" style={fieldStyle} defaultValue={selected.status==="closed"?"open":selected.status}>
+       <select name="status" defaultValue={selected.status==="closed"?"open":selected.status}>
         <option value="open">Open — still need help</option>
         <option value="closed">Closed — problem solved</option>
        </select></label>

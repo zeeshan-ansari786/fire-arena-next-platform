@@ -69,15 +69,15 @@ export default async function Page(){
     {trend.map(({r,t})=><div key={r.id} className="flex flex-1 flex-col items-center gap-2" title={`${t.title}: ${r.points} pts`}>
       <span className="text-xs font-bold">{r.points}</span>
       <div className="slot-fill w-full rounded-t-lg" style={{height:`${Math.max(6,Math.round((r.points/maxPoints)*120))}px`}}/>
-      <span className="muted text-[10px]">#{r.placement??"—"}</span></div>)}
+      <span className="muted num text-xs">#{r.placement??"—"}</span></div>)}
    </div>
    <p className="muted text-sm mt-3">Oldest → newest. Label under each bar is your placement.</p>
   </section>
 
   <section className="card"><h2 className="font-black text-xl">By mode</h2>
-   <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[420px] text-left">
+   <div className="table-wrap mt-4"><table className="data-table min-w-[420px]">
     <thead><tr className="muted text-sm"><th className="py-2 pr-3">Mode</th><th className="py-2 pr-3">Matches</th><th className="py-2 pr-3">Wins</th><th className="py-2 pr-3">Kills</th><th className="py-2 pr-3">Points</th><th className="py-2">Best</th></tr></thead>
-    <tbody>{byMode.map(m=><tr key={m.mode} className="border-t" style={{borderColor:"var(--border)"}}>
+    <tbody>{byMode.map(m=><tr key={m.mode}>
      <td className="py-3 pr-3 font-bold">{m.mode}</td><td className="py-3 pr-3">{m.matches}</td><td className="py-3 pr-3">{m.wins}</td>
      <td className="py-3 pr-3">{m.kills}</td><td className="py-3 pr-3 font-black">{m.points}</td>
      <td className="py-3">{m.bestPlacement?`#${m.bestPlacement}`:"—"}</td></tr>)}</tbody></table></div>

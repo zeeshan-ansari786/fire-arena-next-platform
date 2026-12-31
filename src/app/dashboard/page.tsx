@@ -33,7 +33,7 @@ export default async function Page(){
  const upcoming=active.slice(0,4);
  const unread=notes.filter(n=>!n.readAt).length;
 
- return <div className="wrap py-12">
+ return <div className="wrap density-compact py-12">
  <span className="chip chip-live">Player command center</span>
  <h1 className="text-5xl font-black mt-4">Welcome, {viewer.name}</h1>
  <p className="muted text-lg mt-2">Your real next action, matches and notifications.</p>

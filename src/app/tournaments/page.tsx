@@ -5,7 +5,7 @@ import {listTournaments} from "@/lib/tournaments";
 import {TournamentCard} from "@/components/tournament-card";
 import {db,hasDatabase} from "@/db";
 import {savedTournaments} from "@/db/schema";
-import {fieldCls,fieldStyle,getViewer,pageParam} from "./_server";
+import {fieldCls,getViewer,pageParam} from "./_server";
 
 type SP={q?:string;mode?:string;map?:string;status?:string;sort?:string;page?:string};
 const STATUSES=["open","checkin","live","completed"];
@@ -38,16 +38,16 @@ export default async function Page({searchParams}:{searchParams:Promise<SP>}){
  return <div className="wrap py-12">
  <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/>
  <div className="relative"><span className="chip chip-live">{source==="demo"?"Demo data — not live rooms":source==="error"?"Service issue":"Live rooms"}</span>
- <h1 className="text-5xl md:text-6xl font-black mt-4">Tournaments</h1>
+ <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mt-4">Tournaments</h1>
  <p className="muted text-lg mt-3">Solo, duo and squad custom rooms — check-in, timed room release, public points. Free entry, no real money.</p></div></section>
 
  <FilterForm className="panel mt-8 p-5 md:p-6" ariaLabel="Filter tournaments">
   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
    <label className="lg:col-span-2">Search<input name="q" defaultValue={q} placeholder="Title, mode or map" maxLength={80}/></label>
-   <label>Mode<select name="mode" defaultValue={mode} className={fieldCls} style={fieldStyle}><option value="">All modes</option>{modes.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-   <label>Map<select name="map" defaultValue={map} className={fieldCls} style={fieldStyle}><option value="">All maps</option>{maps.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
-   <label>Status<select name="status" defaultValue={status} className={fieldCls} style={fieldStyle}><option value="">All statuses</option>{STATUSES.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label>
-   <label>Sort<select name="sort" defaultValue={sort} className={fieldCls} style={fieldStyle}>{SORTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+   <label>Mode<select name="mode" defaultValue={mode} className={fieldCls}><option value="">All modes</option>{modes.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
+   <label>Map<select name="map" defaultValue={map} className={fieldCls}><option value="">All maps</option>{maps.map(m=><option key={m} value={m}>{m}</option>)}</select></label>
+   <label>Status<select name="status" defaultValue={status} className={fieldCls}><option value="">All statuses</option>{STATUSES.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label>
+   <label>Sort<select name="sort" defaultValue={sort} className={fieldCls}>{SORTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
   </div>
   <div className="mt-5 flex flex-wrap items-center gap-3">
    <button className="btn" type="submit">Apply filters</button>

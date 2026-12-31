@@ -55,37 +55,38 @@ export function SearchDialog(){
  };
 
  return <>
-  <button ref={triggerRef} type="button" className="btn2" style={{padding:"10px 14px"}}
+  <button ref={triggerRef} type="button" className="btn2"
    aria-haspopup="dialog" aria-expanded={open} aria-label="Search Fire Arena (Ctrl K)" onClick={()=>setOpen(true)}>
    <Search size={16}/><span className="hide-mobile">Search</span>
-   <kbd className="hide-mobile chip" style={{padding:"2px 7px",fontSize:11}}>Ctrl K</kbd>
+   <kbd className="hide-mobile badge" aria-hidden="true">Ctrl K</kbd>
   </button>
-  {open&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}
-    style={{position:"fixed",inset:0,zIndex:80,background:"rgba(0,0,0,.55)",backdropFilter:"blur(6px)",display:"grid",placeItems:"start center",padding:"10vh 16px 16px"}}>
-   <div role="dialog" aria-modal="true" aria-label="Search Fire Arena" className="panel rise"
-    style={{width:"min(620px,100%)",padding:18}}>
+  {open&&<div role="presentation" className="overlay-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
+   <div role="dialog" aria-modal="true" aria-label="Search Fire Arena" className="dialog"
+    onKeyDown={e=>{if(e.key!=="Tab")return;const els=[...e.currentTarget.querySelectorAll<HTMLElement>("input,button:not([disabled])")];
+     if(!els.length)return;const first=els[0],last=els[els.length-1];
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}>
     <div className="flex items-center gap-3">
-     <Search size={20} style={{color:"var(--accent)",flexShrink:0}}/>
+     <Search size={20} className="text-accent shrink-0"/>
      <input ref={inputRef} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={onInputKey}
       placeholder="Search tournaments, teams, guides…" aria-label="Search"
       role="combobox" aria-expanded={results.length>0} aria-controls="fa-search-list"
       aria-activedescendant={results[active]?`fa-search-${active}`:undefined}
-      style={{marginTop:0}} autoComplete="off"/>
-     <button type="button" className="btn2" style={{padding:10}} aria-label="Close search" onClick={close}><X size={17}/></button>
+      className="field-inline" autoComplete="off"/>
+     <button type="button" className="btn2 icon-btn" aria-label="Close search" onClick={close}><X size={17}/></button>
     </div>
     <p className="muted text-sm mt-3">↑ ↓ to move · Enter to open · Esc to close</p>
-    {loading&&<p className="muted mt-3" role="status">Searching…</p>}
-    {error&&<p className="well mt-3" role="alert">{error}</p>}
-    {degraded&&!error&&<p className="well mt-3" role="status">Live tournament/team search is unavailable; showing pages and guides only.</p>}
+    {loading&&<p className="state state-loading mt-3 flex items-center gap-3" role="status"><span className="spinner" aria-hidden="true"/>Searching…</p>}
+    {error&&<p className="alert alert-error mt-3" role="alert">{error}</p>}
+    {degraded&&!error&&<p className="alert alert-warning mt-3" role="status">Live tournament/team search is unavailable; showing pages and guides only.</p>}
     {!loading&&!error&&results.length===0&&
-     <p className="well mt-3">No matches for “{query.trim()}”. Try a tournament name, map, team or guide topic.</p>}
+     <p className="state state-empty mt-3">No matches for “{query.trim()}”. Try a tournament name, map, team or guide topic.</p>}
     {results.length>0&&<ul ref={listRef} id="fa-search-list" role="listbox" aria-label="Search results"
       className="grid gap-2 mt-3" style={{maxHeight:"52vh",overflowY:"auto"}}>
      {results.map((r,i)=><li key={`${r.href}-${r.title}`} id={`fa-search-${i}`} role="option" aria-selected={i===active}>
       <button type="button" onClick={()=>go(r)} onMouseEnter={()=>setActive(i)}
-       className="well w-full text-left flex items-center gap-3"
-       style={i===active?{borderColor:"var(--border-strong)",background:"var(--hover)"}:undefined}>
-       <span className="chip" style={{flexShrink:0}}>{r.type}</span>
+       className={`well search-result${i===active?" is-active":""}`}>
+       <span className="badge shrink-0">{r.type}</span>
        <span className="min-w-0"><b className="block truncate">{r.title}</b>
        <span className="muted text-sm block truncate">{r.subtitle}</span></span>
       </button></li>)}

@@ -82,7 +82,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
  <span className="chip chip-live">Your registrations</span>
  <h1 className="text-5xl font-black mt-4">My Matches</h1>
  <p className="muted text-lg mt-2">Check-in, room release, results and disputes — only your own data.</p>
- {joined?<p className="well mt-6" role="status">{joined==="waitlisted"?"You are on the waitlist. We will notify you if a slot opens.":"Slot confirmed. Watch the check-in time below."}</p>:null}
+ {joined?<p className="alert alert-success mt-6" role="status">{joined==="waitlisted"?"You are on the waitlist. We will notify you if a slot opens.":"Slot confirmed. Watch the check-in time below."}</p>:null}
 
  <h2 className="text-2xl font-black mt-10">Upcoming &amp; live</h2>
  {upcoming.length?<div className="grid gap-5 mt-5 lg:grid-cols-2">{upcoming.map(card)}</div>

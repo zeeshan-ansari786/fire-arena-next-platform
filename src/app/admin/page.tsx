@@ -12,8 +12,6 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Admin — Fire Arena",
  description:"Roles, bans, result verification, disputes, support and audit logs."};
 
-const fieldStyle={background:"var(--well)",border:"1px solid var(--border)",color:"var(--text)",
- borderRadius:14,padding:"11px 13px",width:"100%",marginTop:7} as const;
 const TABS=[["overview","Overview"],["users","Users & roles"],["results","Results"],
  ["disputes","Disputes"],["support","Support queue"],["audit","Audit log"]] as const;
 
@@ -99,7 +97,7 @@ export default async function Page({searchParams}:
   }catch{loadError="Admin data could not be loaded. Please retry in a moment.";}
  }
 
- return <div className="wrap py-12">
+ return <div className="wrap density-compact py-12">
   <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/>
    <div className="relative">
     <span className="chip"><UserCog size={14}/> Admin</span>
@@ -110,9 +108,9 @@ export default async function Page({searchParams}:
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so admin data cannot be loaded or changed here.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
 
   {!me&&hasDatabase&&<section className="card mt-8 text-center p-10">
    <h2 className="font-black text-2xl">Login as an admin</h2>
@@ -122,7 +120,7 @@ export default async function Page({searchParams}:
 
   {me&&!isAdmin&&<section className="card mt-8 p-10">
    <h2 className="font-black text-2xl flex items-center gap-2">
-    <ShieldAlert size={24} style={{color:"var(--accent)"}}/> Admin role required</h2>
+    <ShieldAlert size={24} className="text-accent"/> Admin role required</h2>
    <p className="muted mt-3 leading-relaxed">
     Your account role is <b>{me.role??"player"}</b>. Admin data is not shown to non-admin
     accounts. If you need help with a match or result, use support instead.</p>
@@ -133,9 +131,9 @@ export default async function Page({searchParams}:
   </section>}
 
   {isAdmin&&<>
-   <nav aria-label="Admin sections" className="flex flex-wrap gap-2 mt-8">
+   <nav aria-label="Admin sections" className="tabs mt-8">
     {TABS.map(([id,label])=><Link key={id} href={`/admin?tab=${id}`} scroll={false}
-      className={tab===id?"btn":"btn2"} style={{padding:"9px 16px"}}
+      className="tab"
       aria-current={tab===id?"page":undefined}>{label}</Link>)}
    </nav>
 
@@ -147,11 +145,11 @@ export default async function Page({searchParams}:
         ["Open support tickets",counts.support,"support"]] as const)
       .map(([label,n,target])=><Link key={label} className="card" href={`/admin?tab=${target}`} scroll={false}>
        <span className="muted text-sm">{label}</span>
-       <b className="block text-4xl mt-2">{hasDatabase?n:"—"}</b></Link>)}
+       <b className="stat-value block text-4xl mt-2">{hasDatabase?n:"—"}</b></Link>)}
     </div>
     <div className="card">
      <h2 className="font-black text-2xl flex items-center gap-2">
-      <History size={22} style={{color:"var(--accent)"}}/> Latest audit entries</h2>
+      <History size={22} className="text-accent"/> Latest audit entries</h2>
      {audit.length===0?<p className="muted mt-3">No audit entries yet.</p>
       :<ul className="grid gap-2 mt-4">{audit.map(({a,actor})=>
        <li key={a.id} className="well flex flex-wrap gap-2 items-center">
@@ -167,7 +165,7 @@ export default async function Page({searchParams}:
      <form method="get" className="flex gap-2" role="search">
       <input type="hidden" name="tab" value="users"/>
       <input name="q" defaultValue={q} placeholder="Name, email or username"
-       aria-label="Search users" style={{marginTop:0,width:230}}/>
+       aria-label="Search users" className="field-inline" style={{width:230}}/>
       <button className="btn2">Search</button>
      </form>
     </div>
@@ -192,7 +190,7 @@ export default async function Page({searchParams}:
          <input type="hidden" name="action" value="role"/>
          <input type="hidden" name="id" value={u.id}/>
          <label>Role<select name="role" defaultValue={u.role}
-          style={{...fieldStyle,width:"auto"}}>
+          className="field field-inline">
           <option value="player">player</option>
           <option value="organizer">organizer</option>
           <option value="admin">admin</option></select></label>
@@ -211,10 +209,10 @@ export default async function Page({searchParams}:
    {tab==="results"&&<section className="card mt-6">
     <div className="flex flex-wrap items-center gap-3 justify-between">
      <h2 className="font-black text-2xl flex items-center gap-2">
-      <Trophy size={22} style={{color:"var(--accent)"}}/> Results verification</h2>
+      <Trophy size={22} className="text-accent"/> Results verification</h2>
      <div className="flex gap-2">
       {[["","All"],["provisional","Provisional"],["verified","Verified"]].map(([v,label])=>
-       <Link key={label} className="btn2" style={{padding:"8px 14px"}} scroll={false}
+       <Link key={label} className="btn2 btn-sm" scroll={false}
         href={`/admin?tab=results${v?`&status=${v}`:""}`}>{label}</Link>)}
      </div>
     </div>
@@ -273,7 +271,7 @@ export default async function Page({searchParams}:
 
    {tab==="disputes"&&<section className="card mt-6">
     <h2 className="font-black text-2xl flex items-center gap-2">
-     <Flag size={22} style={{color:"var(--accent)"}}/> Disputes</h2>
+     <Flag size={22} className="text-accent"/> Disputes</h2>
     {hasDatabase&&disputes.length===0&&!loadError&&
      <p className="muted mt-4">No disputes. Clean matches, happy players.</p>}
     <div className="grid gap-4 mt-5">
@@ -290,7 +288,7 @@ export default async function Page({searchParams}:
        <input type="hidden" name="action" value="resolve-dispute"/>
        <input type="hidden" name="id" value={d.id}/>
        <label>Decision (shown in the record)
-        <textarea name="decision" required maxLength={1000} rows={3} style={fieldStyle}
+        <textarea name="decision" required maxLength={1000} rows={3}
          placeholder="What you checked, what you decided, and whether the result changed."/></label>
        <button className="btn justify-center">Resolve dispute</button>
        <p className="muted text-sm">
@@ -304,7 +302,7 @@ export default async function Page({searchParams}:
    {tab==="support"&&<section className="mt-6 grid lg:grid-cols-3 gap-5 items-start">
     <div className="card">
      <h2 className="font-black text-2xl flex items-center gap-2">
-      <LifeBuoy size={22} style={{color:"var(--accent)"}}/> Support queue</h2>
+      <LifeBuoy size={22} className="text-accent"/> Support queue</h2>
      {hasDatabase&&tickets.length===0&&!loadError&&
       <p className="muted mt-3">No support tickets yet.</p>}
      <div className="grid gap-3 mt-4">
@@ -337,10 +335,10 @@ export default async function Page({searchParams}:
       <form action={replySupport} className="grid gap-4 mt-6">
        <input type="hidden" name="ticketId" value={selectedTicket.id}/>
        <label>Reply to player
-        <textarea name="body" required maxLength={2000} rows={4} style={fieldStyle}
+        <textarea name="body" required maxLength={2000} rows={4}
          placeholder="Clear answer, what you changed, and the next step for the player."/></label>
        <label>Ticket status after this reply
-        <select name="status" style={fieldStyle} defaultValue={selectedTicket.status}>
+        <select name="status" defaultValue={selectedTicket.status}>
          <option value="open">Open</option>
          <option value="pending">Pending — waiting for player</option>
          <option value="resolved">Resolved</option>
@@ -357,7 +355,7 @@ export default async function Page({searchParams}:
 
    {tab==="audit"&&<section className="card mt-6">
     <h2 className="font-black text-2xl flex items-center gap-2">
-     <History size={22} style={{color:"var(--accent)"}}/> Audit log</h2>
+     <History size={22} className="text-accent"/> Audit log</h2>
     <p className="muted mt-2">Latest 100 recorded actions, newest first. Read-only.</p>
     {hasDatabase&&audit.length===0&&!loadError&&
      <p className="muted mt-4">No audit entries yet.</p>}

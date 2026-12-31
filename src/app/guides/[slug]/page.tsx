@@ -34,7 +34,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
    </section>)}
    <section className="card mt-10">
     <h2 className="font-black text-xl flex items-center gap-2">
-     <Sparkles size={20} style={{color:"var(--accent)"}}/> Quick tips</h2>
+     <Sparkles size={20} className="text-accent"/> Quick tips</h2>
     <ul className="grid gap-2 mt-3 muted">
      {guide.tips.map(t=><li key={t}>• {t}</li>)}
     </ul>

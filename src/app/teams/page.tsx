@@ -84,11 +84,11 @@ export default async function Page({searchParams}:
    </div>
   </section>
 
-  {!hasDatabase&&<p className="well mt-6" role="status">
+  {!hasDatabase&&<p className="alert alert-info mt-6" role="status">
    Database is not configured in this environment, so teams cannot be loaded or saved here.
    Nothing on this page is demo data — connect the database to use teams.</p>}
-  {loadError&&<p className="well mt-6" role="alert">{loadError}</p>}
-  {me?.banned&&<p className="well mt-6" role="alert">
+  {loadError&&<p className="alert alert-error mt-6" role="alert">{loadError}</p>}
+  {me?.banned&&<p className="alert alert-error mt-6" role="alert">
    Your account is restricted, so team changes are blocked. Contact support if you think this is a mistake.</p>}
 
   {inviteToken&&<section className="card mt-6">
@@ -157,12 +157,12 @@ export default async function Page({searchParams}:
             <input type="hidden" name="teamId" value={team.id}/>
             <input type="hidden" name="userId" value={m.userId}/>
             <input type="hidden" name="action" value="transfer"/>
-            <SubmitButton className="btn2" style={{padding:"7px 12px"}} pendingText="Saving…">Make captain</SubmitButton></form>
+            <SubmitButton className="btn2 btn-sm" pendingText="Saving…">Make captain</SubmitButton></form>
            <form action={teamMemberAction}>
             <input type="hidden" name="teamId" value={team.id}/>
             <input type="hidden" name="userId" value={m.userId}/>
             <input type="hidden" name="action" value="remove"/>
-            <SubmitButton className="btn2" style={{padding:"7px 12px"}} pendingText="Removing…">Remove</SubmitButton></form>
+            <SubmitButton className="btn2 btn-sm" pendingText="Removing…">Remove</SubmitButton></form>
           </span>}
          </li>)}
         </ul>
@@ -198,7 +198,7 @@ export default async function Page({searchParams}:
       <h2 className="font-black text-2xl">Browse teams</h2>
       <form method="get" className="flex gap-2" role="search">
        <input name="q" defaultValue={q} placeholder="Search name or tag" aria-label="Search teams"
-        style={{marginTop:0,width:200}}/>
+        className="field-inline" style={{width:200}}/>
        <button className="btn2">Search</button>
       </form>
      </div>

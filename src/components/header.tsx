@@ -39,7 +39,7 @@ export async function Header(){
   <Link href="/" aria-label="Fire Arena home" className="logo flex min-h-11 shrink-0 items-center gap-2.5 font-black text-lg md:text-xl whitespace-nowrap">
    <span className="logo-mark grid h-10 w-10 place-items-center rounded-xl text-white shadow-lg"
     style={{background:"linear-gradient(135deg,#f97316,#7c3aed)"}}>FA</span>
-   <span className="hidden min-[480px]:inline">Fire <span style={{color:"var(--accent)"}}>Arena</span></span></Link>
+   <span className="hidden min-[480px]:inline">Fire <span className="text-accent">Arena</span></span></Link>
   <nav aria-label="Primary" className="hidden shrink-0 lg:flex gap-3 text-sm xl:gap-4 xl:text-base muted font-semibold">
    {desktop.map(l=><Link key={l.href} className="nav-link whitespace-nowrap" href={l.href}>{l.label}</Link>)}
   </nav>
@@ -47,19 +47,17 @@ export async function Header(){
    <SearchDialog/>
    <ThemeMenu/>
    {user?<>
-    <Link className="btn2 relative min-h-11 min-w-11 shrink-0" style={{padding:10}} href="/notifications"
+    <Link className="btn2 icon-btn relative shrink-0" href="/notifications"
      aria-label={unread>0?`Notifications, ${unread} unread`:"Notifications"}>
      <Bell size={18}/>
-     {unread>0&&<span aria-hidden="true" style={{position:"absolute",top:-5,right:-5,minWidth:20,height:20,
-       padding:"0 5px",borderRadius:999,background:"var(--accent)",color:"#111827",fontSize:11,
-       fontWeight:900,display:"grid",placeItems:"center"}}>{unread>99?"99+":unread}</span>}
+     {unread>0&&<span aria-hidden="true" className="badge-count num">{unread>99?"99+":unread}</span>}
     </Link>
-    <Link className="btn2 header-user min-w-0 truncate" style={{padding:"10px 14px"}} href="/dashboard">
+    <Link className="btn2 header-user min-w-0 truncate" href="/dashboard">
      {user.username?`@${user.username}`:(user.name??"Dashboard")}</Link>
     <SignOutButton wrapperClassName="hidden shrink-0 items-center gap-2 lg:inline-flex"/>
    </>:<>
     <Link className="btn2 header-auth shrink-0" href="/login">Login</Link>
-    <Link className="btn header-auth shrink-0" style={{padding:"10px 14px"}} href="/register">Register</Link>
+    <Link className="btn header-auth shrink-0" href="/register">Register</Link>
    </>}
    <MobileNav links={mobile} userName={user?(user.username?`@${user.username}`:(user.name??"Player")):null}/>
   </div>
