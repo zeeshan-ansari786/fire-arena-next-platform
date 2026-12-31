@@ -1,22 +1,23 @@
 "use client";
 import Link from "next/link"; import {ArrowRight,Bookmark,BookmarkCheck,Clock,Users} from "lucide-react"; import type {Tournament} from "@/lib/demo";
+import {capacityText,modeInfo,statusLabel} from "@/lib/domain";
 import {toggleSave} from "@/app/actions";
 export function TournamentCard({t,saved,canSave}:{t:Tournament;saved?:boolean;canSave?:boolean}){
  const pct=t.slots>0?Math.min(100,Math.round((t.registered/t.slots)*100)):0;
- const left=Math.max(0,t.slots-t.registered);
+ const left=Math.max(0,t.slots-t.registered);const mi=modeInfo(t.mode);
  const move=(e:React.MouseEvent<HTMLElement>)=>{const r=e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx",`${((e.clientX-r.left)/r.width)*100}%`);
   e.currentTarget.style.setProperty("--my",`${((e.clientY-r.top)/r.height)*100}%`)};
  return <article className="card flex h-full min-h-[340px] flex-col" onMouseMove={move}>
- <div className="relative flex flex-wrap justify-between gap-2"><span className="chip">{t.mode} · {t.map}{t.teamSize&&t.teamSize>1?` · team of ${t.teamSize}`:""}</span><span className="badge badge-info capitalize"><span aria-hidden="true">●</span> {t.status}</span></div>
+ <div className="relative flex flex-wrap justify-between gap-2"><span className="chip">{mi.label} · {t.map}{mi.teamSize&&mi.teamSize>1?` · team of ${mi.teamSize}`:""}</span><span className="badge badge-info capitalize"><span aria-hidden="true">●</span> {statusLabel(t.status)}</span></div>
  <h3 className="relative text-2xl font-black mt-5">{t.title}</h3>
  <p className="relative muted leading-relaxed line-clamp-3 min-h-[72px]">{t.description}</p>
  <div className="relative well num grid grid-cols-3 gap-2 text-center mt-5">
   <div><b>{t.entry}</b><div className="muted text-xs mt-1">Entry</div></div>
-  <div><b className="inline-flex items-center gap-1"><Users size={14}/>{t.registered}/{t.slots}</b><div className="muted text-xs mt-1">Slots</div></div>
+  <div><b className="inline-flex items-center gap-1"><Users size={14}/>{t.registered}/{t.slots}</b><div className="muted text-xs mt-1">{mi.unit}</div></div>
   <div><b className="inline-flex items-center gap-1"><Clock size={14}/>{t.startsAt.split("·")[0]}</b><div className="muted text-xs mt-1">Starts</div></div></div>
- <div className="relative mt-4"><div className="slot-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% slots filled`}><div className="slot-fill" style={{width:`${pct}%`}}/></div>
- <div className="muted num text-xs mt-2">{pct}% filled · {left>0?`${left} slot${left===1?"":"s"} left`:"full — waitlist open"} · {t.startsAt}</div></div>
+ <div className="relative mt-4"><div className="slot-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={capacityText(t.registered,t.slots,t.mode)} aria-valuetext={capacityText(t.registered,t.slots,t.mode)}><div className="slot-fill" style={{width:`${pct}%`}}/></div>
+ <div className="muted num text-xs mt-2">{pct}% filled · {left>0?`${left} ${mi.unit} left`:"full — waitlist open"} · {t.startsAt}</div></div>
  <div className="relative mt-auto flex flex-wrap items-center gap-2 pt-5">
   <Link className="btn" href={`/tournaments/${t.slug}`}>View tournament <ArrowRight className="arrow-move" size={17}/></Link>
   {canSave&&t.id?<form action={toggleSave}><input type="hidden" name="tournamentId" value={t.id}/>

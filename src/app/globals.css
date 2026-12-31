@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* Layered system: page base -> panel -> card -> well -> chip/button -> hover. Never one flat colour. */
-:root,[data-theme="purple"]{--bg:#0a0514;--bg2:#130826;--panel:#1c0f38;--panel2:#170b2e;--card:#2a1850;--card2:#211240;--well:#0e0620;--hover:#37206a;--border:rgba(196,181,253,.20);--border-strong:rgba(196,181,253,.42);--text:#f7f3ff;--muted:#c9b8ec;--primary:#8b5cf6;--primary2:#6d28d9;--primary-text:#fff;--accent:#f59e0b;--glow:rgba(139,92,246,.38);--footer:#070310;--footer2:#120726;--shadow:rgba(0,0,0,.45);--grid:rgba(196,181,253,.07);--highlight:rgba(255,255,255,.07);--star:rgba(255,255,255,.85)}
+:root,[data-theme="purple"]{--bg:#0a0514;--bg2:#130826;--panel:#1c0f38;--panel2:#170b2e;--card:#2a1850;--card2:#211240;--well:#0e0620;--hover:#37206a;--border:rgba(196,181,253,.20);--border-strong:rgba(196,181,253,.42);--text:#f7f3ff;--muted:#c9b8ec;--primary:#7c3aed;--primary2:#5b21b6;--primary-text:#fff;--accent:#f59e0b;--glow:rgba(139,92,246,.38);--footer:#070310;--footer2:#120726;--shadow:rgba(0,0,0,.45);--grid:rgba(196,181,253,.07);--highlight:rgba(255,255,255,.07);--star:rgba(255,255,255,.85)}
 [data-theme="emerald"]{--bg:#02120c;--bg2:#062017;--panel:#0a2f22;--panel2:#07261b;--card:#0f4530;--card2:#0b3525;--well:#041a12;--hover:#155c40;--border:rgba(110,231,183,.20);--border-strong:rgba(110,231,183,.42);--text:#ecfdf5;--muted:#a9dcc4;--primary:#0b7a55;--primary2:#047857;--primary-text:#fff;--accent:#f59e0b;--glow:rgba(16,185,129,.34);--footer:#010b07;--footer2:#062017;--shadow:rgba(0,0,0,.45);--grid:rgba(110,231,183,.07);--highlight:rgba(255,255,255,.07);--star:rgba(255,255,255,.85)}
 [data-theme="white"]{--bg:#efeaf8;--bg2:#e4dcf5;--panel:#ffffff;--panel2:#faf8ff;--card:#ffffff;--card2:#f6f2ff;--well:#ece5f9;--hover:#ffffff;--border:#d8cbf2;--border-strong:#b79ded;--text:#1b1233;--muted:#554d70;--primary:#7c3aed;--primary2:#5b21b6;--primary-text:#fff;--accent:#b45309;--glow:rgba(124,58,237,.20);--footer:#17102b;--footer2:#241544;--shadow:rgba(59,33,110,.18);--grid:rgba(109,40,217,.08);--highlight:rgba(255,255,255,.65);--star:rgba(124,58,237,.55)}
 [data-theme="night"]{--bg:#05060a;--bg2:#0b0d14;--panel:#131722;--panel2:#0f121c;--card:#1c2130;--card2:#161b28;--well:#090b11;--hover:#272e42;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.30);--text:#f4f6fb;--muted:#aeb6c8;--primary:#e8ebf2;--primary2:#c3cad9;--primary-text:#111827;--accent:#f59e0b;--glow:rgba(255,255,255,.15);--footer:#030407;--footer2:#0b0d14;--shadow:rgba(0,0,0,.5);--grid:rgba(255,255,255,.05);--highlight:rgba(255,255,255,.06);--star:rgba(255,255,255,.8)}
@@ -213,6 +213,7 @@ a.chip,button.chip{min-height:44px}
  --info-bg:#e0f2fe;--info-fg:#075985;--info-border:#7dd3fc;
 }
 @media(max-width:767px){:root{--control-h:44px;--gutter:16px}}
+@media(hover:none) and (pointer:coarse){:root{--control-h:44px}}
 
 /* Base roles */
 body{font-family:var(--font-sans);font-size:var(--text-base);line-height:var(--leading-body)}

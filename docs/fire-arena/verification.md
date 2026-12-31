@@ -76,3 +76,6 @@ Summary: PASS 2 · PARTIAL 15 · BLOCKED 5 · NOT TESTED 2. PARTIAL means the de
 | A22 | Public HTML, metadata, indexing, print | PARTIAL | No-JS home renders real h1/content, robots `noindex, nofollow` + robots.txt disallow, description present; no OpenGraph tags, unknown tournament slug returns soft-404 (200 with not-found UI, streaming shell), print CSS code-only. |
 | A23 | Check-in background/restore, disconnect, server removal | BLOCKED | Needs DB/auth check-in. |
 | A24 | Reconcile inventory, mapping, diff, report | PARTIAL | Register recounted 209 (59/118/8/24), package decision recorded, limitations named here; not every route visually reviewed (8 routes overflow-swept, 5 screenshotted ×4 themes). |
+
+## Audit V4 verification (31 Dec 2026)
+Unit 23/23, typecheck PASS, lint 0 errors, build PASS. Firefox demo QA screenshots/audit-v4 + qa-report.json: featured 673.6px, first card 892.3px @1363x936, detail tab strip 924.6px, tab cycles scroll 500 stable, overflow 0 (320-1920). Chromium/WebKit/real-device/Lighthouse not run.

@@ -2,7 +2,7 @@ import {and,asc,ilike,inArray,or} from "drizzle-orm";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {demoTournaments} from "@/lib/demo";
-import {formatIST} from "@/lib/domain";
+import {formatIST,modeInfo,statusLabel,tournamentPhase} from "@/lib/domain";
 import {guides} from "@/app/guides/data";
 
 export const dynamic="force-dynamic";
@@ -54,7 +54,7 @@ export async function GET(req:Request){
         ilike(s.tournaments.map,like))))
     .orderBy(asc(s.tournaments.startsAt)).limit(8);
    results.push(...tournaments.map(t=>({type:"Tournament",title:t.title,
-    subtitle:`${t.mode} · ${t.map} · ${t.status} · ${formatIST(t.startsAt)}`,
+    subtitle:`${modeInfo(t.mode).label} · ${t.map} · ${statusLabel(tournamentPhase({status:t.status,startsAt:t.startsAt}))} · ${formatIST(t.startsAt)}`,
     href:`/tournaments/${t.slug}`})));
 
    const teams=await db.select({name:s.teams.name,tag:s.teams.tag}).from(s.teams)

@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 import {and,asc,desc,eq,inArray} from "drizzle-orm";
 import {ArrowLeft,Bookmark,BookmarkCheck,KeyRound,Lock} from "lucide-react";
 import {getTournament} from "@/lib/tournaments";
-import {PLACEMENT_POINTS,formatIST} from "@/lib/domain";
+import {PLACEMENT_POINTS,capacityText,formatIST,modeInfo,statusLabel} from "@/lib/domain";
 import {checkIn,cancelRegistration,joinTournament,toggleSave} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
@@ -65,7 +65,7 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
    }
   }catch{ loadError=true; }
  }
- const teamSize=row?.teamSize??t.teamSize??1;
+ const mi=modeInfo(t.mode);const teamSize=mi.teamSize??t.teamSize??1;
  const registered=row?participants.filter(p=>p.status==="confirmed").length||t.registered:t.registered;
  const pct=t.slots>0?Math.min(100,Math.round((registered/t.slots)*100)):0;
  const startsAt=row?.startsAt??(t.startsAtIso?new Date(t.startsAtIso):null);
@@ -90,20 +90,20 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  ];
  const idempotencyKey=randomUUID();
 
- return <div className="wrap py-12">
- <Link className="btn2 mb-6" href="/tournaments"><ArrowLeft size={16}/> All tournaments</Link>
- <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/><div className="relative">
- <span className="chip chip-live capitalize">{t.mode} · {t.map} · {t.status}{demo?" · demo":""}</span>
- <h1 className="text-5xl md:text-6xl font-black mt-4">{t.title}</h1>
- <p className="muted text-lg leading-relaxed mt-3 max-w-2xl">{t.description}</p>
- <div className="num grid grid-cols-2 md:grid-cols-4 gap-4 mt-9">
-  {[[t.entry,"Entry"],[`${registered}/${t.slots}`,"Confirmed slots"],[t.startsAt,"Starts (IST)"],[teamSize>1?`Team of ${teamSize}`:"Solo","Format"]].map(([a,b])=>
+ return <div className="wrap py-6">
+ <Link className="btn2 mb-3" href="/tournaments"><ArrowLeft size={16}/> All tournaments</Link>
+ <section className="panel hero p-5 md:p-6"><div className="hero-grid"/><div className="hero-glow"/><div className="relative">
+ <span className="chip chip-live capitalize">{mi.label} · {t.map} · {statusLabel(t.status)}{demo?" · demo":""}</span>
+ <h1 className="text-4xl md:text-5xl font-black mt-3">{t.title}</h1>
+ <p className="muted leading-relaxed mt-2 max-w-2xl">{t.description}</p>
+ <div className="num grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+  {[[t.entry,"Entry"],[`${registered}/${t.slots}`,"Confirmed "+mi.unit],[t.startsAt,"Starts (IST)"],[mi.teamSize?`${mi.label} · team of ${mi.teamSize}`:"Mode unavailable","Format"]].map(([a,b])=>
   <div key={b} className="well"><b className="text-lg">{a}</b><div className="muted mt-1">{b}</div></div>)}
  </div>
- <div className="well mt-5"><div className="flex justify-between text-sm"><b>Slots filling</b><span className="muted">{pct}% · {Math.max(0,t.slots-registered)} left{registered>=t.slots?" · waitlist open":""}</span></div>
- <div className="slot-bar mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="slot-fill" style={{width:`${pct}%`}}/></div></div>
- <div className="well mt-5"><h2 className="font-black text-lg">Match timeline</h2>
- <ol className="timeline mt-4" aria-label="Match timeline">
+ <div className="well mt-4"><div className="flex justify-between text-sm"><b>Slots filling</b><span className="muted">{pct}% · {Math.max(0,t.slots-registered)} left{registered>=t.slots?" · waitlist open":""}</span></div>
+ <div className="slot-bar mt-3" role="progressbar" aria-label={capacityText(registered,t.slots,t.mode)} aria-valuetext={capacityText(registered,t.slots,t.mode)} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div className="slot-fill" style={{width:`${pct}%`}}/></div></div>
+ <div className="well mt-4"><h2 className="font-black text-lg">Match timeline</h2>
+ <ol className="timeline mt-2" aria-label="Match timeline">
   {timeline.map(step=><li key={step.label} className={`timeline-step is-${step.state}`}
     aria-current={step.state==="current"?"step":undefined}>
    <span className="timeline-marker" aria-hidden="true">{step.state==="done"?"✓":step.state==="blocked"?"!":""}</span>
@@ -116,7 +116,7 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  {loadError?<p className="alert alert-error mt-5" role="alert">Live details (participants, results, your registration) could not be loaded. Refresh to retry — nothing was changed.</p>:null}
 
  {/* Next action / join */}
- <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-start">
+ <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-start">
   <div className="well next-action">
    <h2 className="font-black text-xl">Your next step</h2>
    {demo?<p className="muted mt-2">Demo preview only — joining, check-in and room credentials need the live database and a signed-in account.</p>
@@ -169,7 +169,7 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  overview:<div>
   <h2 className="text-2xl font-black">Overview</h2>
   <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-   {[["Mode / map",`${t.mode} · ${t.map}`],["Starts",startsAt?formatIST(startsAt):t.startsAt],
+   {[["Mode / map",`${mi.label} · ${t.map}`],["Starts",startsAt?formatIST(startsAt):t.startsAt],
      ["Check-in opens",row?.checkinOpensAt?formatIST(row.checkinOpensAt):startsAt?formatIST(new Date(startsAt.getTime()-30*60000)):"30 minutes before start"],
      ["Room release",win?formatIST(win.release):"10 minutes before start, checked-in players only"],
      ["Registration closes",row?.registrationClosesAt?formatIST(row.registrationClosesAt):"At start / when slots fill (waitlist after)"],

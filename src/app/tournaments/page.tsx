@@ -37,7 +37,7 @@ export default async function Page({searchParams}:{searchParams:Promise<SP>}){
 
  return <div className="wrap py-12">
  <section className="panel hero p-8 md:p-12"><div className="hero-grid"/><div className="hero-glow"/>
- <div className="relative"><span className="chip chip-live">{source==="demo"?"Demo data — not live rooms":source==="error"?"Service issue":"Live rooms"}</span>
+ <div className="relative"><span className="chip chip-live">{source==="demo"?"Demo preview — sample tournaments":source==="error"?"Service issue — retry below":"Registration open"}</span>
  <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mt-4">Tournaments</h1>
  <p className="muted text-lg mt-3">Solo, duo and squad custom rooms — check-in, timed room release, public points. Free entry, no real money.</p></div></section>
 

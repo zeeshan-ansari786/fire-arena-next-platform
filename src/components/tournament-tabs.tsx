@@ -7,7 +7,7 @@ export function TournamentTabs({initial,panels}:{initial:TournamentTab;panels:Re
  const refs=useRef<(HTMLButtonElement|null)[]>([]);
  // Local state + replaceState: registration above stays mounted, scroll is
  // preserved, no document navigation; deep link still works on load.
- const choose=(v:TournamentTab)=>{setTab(v);const url=v==="overview"?location.pathname:`${location.pathname}?tab=${v}`;history.replaceState(null,"",url);};
+ const choose=(v:TournamentTab)=>{setTab(v);const u=new URL(location.href);if(v==="overview")u.searchParams.delete("tab");else u.searchParams.set("tab",v);const url=u.pathname+u.search;history.replaceState(null,"",url);};
  const onKey=(e:KeyboardEvent,i:number)=>{
   const last=TABS.length-1;let n:number|null=null;
   if(e.key==="ArrowRight")n=i===last?0:i+1;
@@ -21,6 +21,6 @@ export function TournamentTabs({initial,panels}:{initial:TournamentTab;panels:Re
   {TABS.map(([v,l],i)=><button key={v} ref={el=>{refs.current[i]=el;}} type="button" role="tab"
    id={`tournament-tab-${v}`} aria-controls={`tournament-panel-${v}`} aria-selected={tab===v}
    tabIndex={tab===v?0:-1} onClick={()=>choose(v)} onKeyDown={e=>onKey(e,i)} className="tab">{l}</button>)}
- </div><section className="panel tab-panel mt-5 min-h-[320px] p-6 md:p-8" role="tabpanel"
-  id={`tournament-panel-${tab}`} aria-labelledby={`tournament-tab-${tab}`}>{panels[tab]}</section></>;
+ </div>{TABS.map(([v])=><section key={v} className="panel tab-panel mt-5 min-h-[320px] p-6 md:p-8" role="tabpanel"
+  id={`tournament-panel-${v}`} aria-labelledby={`tournament-tab-${v}`} hidden={tab!==v} inert={tab!==v?true:undefined}>{panels[v]}</section>)}</>;
 }

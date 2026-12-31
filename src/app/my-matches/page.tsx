@@ -5,7 +5,7 @@ import {KeyRound,Lock} from "lucide-react";
 import {cancelRegistration,checkIn,disputeResult,submitResult} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
-import {formatIST} from "@/lib/domain";
+import {formatIST,statusLabel,tournamentPhase} from "@/lib/domain";
 import {SubmitButton} from "@/components/submit-button";
 import {actionFor,getViewer,myRegistrations,roomCredentialsFor,roomWindow} from "../tournaments/_server";
 
@@ -38,7 +38,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
    <div className="flex flex-wrap items-start justify-between gap-3">
     <div><h3 className="text-2xl font-black"><Link className="underline" href={`/tournaments/${t.slug}`}>{t.title}</Link></h3>
     <p className="muted mt-1">{t.mode} · {t.map} · {formatIST(t.startsAt)}</p></div>
-    <span className="chip capitalize">{t.status} · {reg.status}{reg.checkedInAt?" · checked in":""}</span>
+    <span className="chip">{statusLabel(tournamentPhase({status:t.status,startsAt:t.startsAt}))} · {reg.status}{reg.checkedInAt?" · checked in":""}</span>
    </div>
    <p className="mt-4 font-bold">{reg.status==="cancelled"?"Registration cancelled":actionFor(t,reg,now).label}</p>
    {reg.status==="waitlisted"&&reg.waitlistPosition?<p className="muted mt-1">Waitlist position #{reg.waitlistPosition} — you will be notified if a slot opens.</p>:null}

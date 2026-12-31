@@ -1,6 +1,6 @@
 "use server";
 import {z} from "zod";import {redirect} from "next/navigation";import {headers} from "next/headers";import {revalidatePath} from "next/cache";
-import {and,asc,eq,sql} from "drizzle-orm";import {db,hasDatabase} from "@/db";import * as s from "@/db/schema";import {getSession} from "@/lib/auth";import {scoreBR,teamSizeForMode} from "@/lib/domain";import {createHash,randomBytes} from "node:crypto";
+import {and,asc,eq,sql} from "drizzle-orm";import {db,hasDatabase} from "@/db";import * as s from "@/db/schema";import {getSession} from "@/lib/auth";import {modeInfo,scoreBR,teamSizeForMode} from "@/lib/domain";import {createHash,randomBytes} from "node:crypto";
 async function requireUser(returnTo="/dashboard"){const session=await getSession(await headers());if(!session?.user)redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);if((session.user as any).banned)throw new Error("Account restricted");return session.user as any}
 function requireDb(){if(!hasDatabase||!db)throw new Error("Database not configured. Local demo is read-only for this action.");return db}
 async function notify(tx:any,userId:string,title:string,body:string,href:string,dedupeKey:string){await tx.insert(s.notifications).values({userId,title,body,href,dedupeKey}).onConflictDoNothing()}
@@ -13,8 +13,13 @@ export async function joinTournament(formData:FormData){
  const result=await database.transaction(async tx=>{
   const [t]=await tx.select().from(s.tournaments).where(eq(s.tournaments.slug,slug)).for("update");if(!t)throw new Error("Tournament not found");
   if(!["open","checkin"].includes(t.status))throw new Error("Registration is closed");
-  const need=t.teamSize||teamSizeForMode(t.mode);const roster=[{uid:parsed.gameUid,nickname:parsed.nickname},...rosterRaw].slice(0,need);
-  if(roster.length<need)throw new Error(`${need} player roster required (${need-1} teammate UID + nickname, one per line)`);
+  if(t.registrationClosesAt&&new Date()>=t.registrationClosesAt)throw new Error("Registration is closed");
+  if(new Date()>=t.startsAt)throw new Error("Registration is closed — match has started");
+  const mi=modeInfo(t.mode);if(!mi.teamSize)throw new Error("Tournament mode unavailable — contact organizer");
+  const need=mi.teamSize;
+  if(rosterRaw.length!==need-1)throw new Error(need===1?"Solo tournament — no teammates allowed":`Exactly ${need-1} teammate(s) required, one per line: UID Nickname`);
+  if(rosterRaw.some(r=>!/^[0-9]{5,20}$/.test(r.uid)))throw new Error("Teammate UID must be 5-20 digits");
+  const roster=[{uid:parsed.gameUid,nickname:parsed.nickname},...rosterRaw];
   if(new Set(roster.map(r=>r.uid)).size!==roster.length)throw new Error("Duplicate UID in roster");
   const existing=await tx.select().from(s.registrations).where(and(eq(s.registrations.tournamentId,t.id),eq(s.registrations.userId,user.id)));
   if(existing[0])return existing[0];

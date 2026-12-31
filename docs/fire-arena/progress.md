@@ -35,3 +35,6 @@ Updated: 2026-12-31 IST. Branch: `fire-arena/master-execution`. No remote push/d
 - QA run on uncommitted diff, prod build + demo/no-DB, Firefox headless: 40 theme screenshots (5 routes × 4 themes × 390x844/1366x768), 48 overflow combos all 0px, typecheck/Vitest 18/18/lint 0 errors/build/E2E 1/1 PASS. Evidence `docs/fire-arena/screenshots/themekit-qa/` (+ qa-report.json, extra-report.json).
 - Fixed 5 defects: cookie theme overwritten by hydration fallback; duplicate theme-menu aria-label breaking getByLabel/E2E; Escape reopening theme menu via focus-open; mobile h1/stat mid-word breaks; Emerald button contrast 2.54→5.34:1.
 - A01–A24: PASS 2 (A04, A17), PARTIAL 15, BLOCKED 5 (A07, A12, A13, A20, A23 — need DB/auth fixtures), NOT TESTED 2 (A08, A15). Full table in verification.md. Remaining: authenticated DB run for registration/tab form preservation and role/state tests, fresh-copy install, rollback rehearsal, Chromium/WebKit, real devices.
+
+## Audit V4 (31 Dec 2026)
+B01-B06 fixed local demo, U01/U02 measured pass, U05 footer fixed, U03/U04 partial, U07 blocked (no DB fixtures). A: 2 PASS / 17 PARTIAL / 5 BLOCKED / 0 UNRUN. R: 59/118/8/24=209 unchanged. Ledger: audit-v4-ledger.md. Live verification pending deploy.

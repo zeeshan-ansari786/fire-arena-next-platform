@@ -9,7 +9,7 @@ const columns:{title:string;links:[string,string][]}[]=[
  {title:"Account",links:[["/dashboard","Dashboard"],["/my-matches","My Matches"],
   ["/profile","Profile"],["/statistics","Statistics"],["/notifications","Notifications"],
   ["/support","Support"],["/login","Login"],["/register","Register"]]},
- {title:"Host",links:[["/organizer","Organizer"],["/admin","Admin"],["/api/health","Service health"]]},
+ {title:"Host",links:[["/organizer","Host a tournament"],["/guides","Organizer guide"],["/support","Support"]]},
 ];
 
 export function Footer(){
