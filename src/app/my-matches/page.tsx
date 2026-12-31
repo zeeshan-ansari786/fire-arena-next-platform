@@ -5,12 +5,15 @@ import {KeyRound,Lock} from "lucide-react";
 import {cancelRegistration,checkIn,disputeResult,submitResult} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
-import {formatIST,statusLabel,tournamentPhase} from "@/lib/domain";
+import {checkInWindow,formatIST,statusLabel,tournamentPhase} from "@/lib/domain";
 import {SubmitButton} from "@/components/submit-button";
 import {actionFor,getViewer,myRegistrations,roomCredentialsFor,roomWindow} from "../tournaments/_server";
 
-export default async function Page({searchParams}:{searchParams:Promise<{joined?:string}>}){
- const {joined}=await searchParams;
+export default async function Page({searchParams}:{searchParams:Promise<{joined?:string;checkedin?:string;error?:string}>}){
+ const {joined,checkedin,error}=await searchParams;
+ const errorMsg=({"checkin-early":"Check-in is not open yet — the Check in button enables at the opens time shown on your match below.",
+  "checkin-closed":"Check-in window has closed for that match.",
+  "checkin-not-confirmed":"Only confirmed players can check in."} as Record<string,string>)[error??""];
  if(!hasDatabase||!db){
   return <div className="wrap py-12"><section className="panel p-8 md:p-12">
   <span className="chip chip-live">Demo mode</span><h1 className="text-5xl font-black mt-4">My Matches</h1>
@@ -58,7 +61,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
    {result?<p className="well mt-4">Result: #{result.placement??"—"} · {result.kills} kills · {result.points} pts · <b>{result.verified?"verified":"provisional — awaiting verification"}</b></p>:null}
 
    <div className="mt-5 flex flex-wrap gap-3">
-    {reg.status==="confirmed"&&!reg.checkedInAt&&t.status!=="cancelled"?<form action={checkIn}><input type="hidden" name="id" value={reg.id}/><SubmitButton className="btn" pendingText="Checking in…">Check in</SubmitButton></form>:null}
+    {reg.status==="confirmed"&&!reg.checkedInAt&&t.status!=="cancelled"?(()=>{const win=checkInWindow({startsAt:t.startsAt,checkinOpensAt:t.checkinOpensAt,checkinClosesAt:t.checkinClosesAt,now});
+     return win.canCheckIn?<form action={checkIn}><input type="hidden" name="id" value={reg.id}/><SubmitButton className="btn" pendingText="Checking in…">Check in</SubmitButton></form>
+     :<span><button className="btn" type="button" disabled aria-describedby={`checkin-opens-${reg.id}`}>{win.state==="closed"?"Check-in closed":"Check in"}</button>
+      <span id={`checkin-opens-${reg.id}`} className="muted text-sm block mt-2">{win.state==="closed"?`Check-in closed at ${formatIST(win.closesAt)}.`:`Check-in opens ${formatIST(win.opensAt)} — button enables then.`}</span></span>})():null}
     <Link className="btn2" href={`/tournaments/${t.slug}`}>Tournament page</Link>
     {reg.status!=="cancelled"&&now<t.startsAt?<form action={cancelRegistration}><input type="hidden" name="id" value={reg.id}/><SubmitButton className="btn2" pendingText="Cancelling…">Cancel registration</SubmitButton></form>:null}
    </div>
@@ -83,6 +89,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{joined?
  <h1 className="text-5xl font-black mt-4">My Matches</h1>
  <p className="muted text-lg mt-2">Check-in, room release, results and disputes — only your own data.</p>
  {joined?<p className="alert alert-success mt-6" role="status">{joined==="waitlisted"?"You are on the waitlist. We will notify you if a slot opens.":"Slot confirmed. Watch the check-in time below."}</p>:null}
+ {checkedin==="1"?<p className="alert alert-success mt-6" role="status"><b>Checked in ✓</b> Next step: room ID/password appear on your match below at room release (10 minutes before start) for checked-in players — refresh this page then and join the room with your registered UID and nickname.</p>:null}
+ {errorMsg?<p className="alert alert-error mt-6" role="alert">{errorMsg}</p>:null}
 
  <h2 className="text-2xl font-black mt-10">Upcoming &amp; live</h2>
  {upcoming.length?<div className="grid gap-5 mt-5 lg:grid-cols-2">{upcoming.map(card)}</div>

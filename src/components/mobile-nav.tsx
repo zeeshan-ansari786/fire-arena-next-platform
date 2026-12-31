@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
-import {LogOut,Menu,X} from "lucide-react";
+import {ChevronRight,LogOut,Menu,X} from "lucide-react";
+import {Avatar} from "./avatar";
 
 export type NavLink={href:string;label:string;badge?:number};
 
@@ -32,7 +33,8 @@ export function SignOutButton({className="btn2",wrapperClassName="inline-flex it
  </span>;
 }
 
-export function MobileNav({links,userName}:{links:NavLink[];userName?:string|null}){
+export type MobileProfile={name:string;username:string|null;image:string|null};
+export function MobileNav({links,profile}:{links:NavLink[];profile?:MobileProfile|null}){
  const [open,setOpen]=useState(false);const [closing,setClosing]=useState(false);
  const buttonRef=useRef<HTMLButtonElement>(null);
  const panelRef=useRef<HTMLDivElement>(null);
@@ -63,7 +65,18 @@ export function MobileNav({links,userName}:{links:NavLink[];userName?:string|nul
    onClick={()=>open?close():setOpen(true)}>{open?<X size={19}/>:<Menu size={19}/>}</button>
   {open&&<div ref={panelRef} id="fa-mobile-nav" className={`menu mobile-nav-panel absolute right-0 z-50 ${closing?"is-closing":"is-open"}`}
     style={{top:"calc(100% + 10px)",width:"min(78vw,300px)",padding:10}}>
-   {userName&&<p className="muted text-sm px-3 py-2 break-words">Signed in as <b>{userName}</b></p>}
+   {profile&&<Link href="/profile" onClick={e=>onLink(e,"/profile")}
+     className="mobile-nav-item mb-2 flex items-center gap-3 rounded-2xl p-3"
+     style={{background:"linear-gradient(135deg,rgba(249,115,22,.22),rgba(255,92,108,.16) 55%,rgba(124,58,237,.24))",
+      border:"1px solid rgba(255,92,108,.5)"}}>
+     <Avatar image={profile.image} name={profile.name} username={profile.username} size={52}/>
+     <span className="min-w-0 flex-1">
+      <b className="block truncate text-base">{profile.name}</b>
+      <span className="block truncate text-sm" style={{color:"rgba(255,255,255,.75)"}}>
+       {profile.username?`@${profile.username} · `:""}View profile</span>
+     </span>
+     <ChevronRight size={20} aria-hidden="true" className="shrink-0"/>
+    </Link>}
    <nav aria-label="Mobile" className="grid gap-1">
     {links.map((l,i)=><Link style={{animationDelay:`${i*45}ms`}} key={l.href+l.label} href={l.href} onClick={e=>onLink(e,l.href)}
       className="menu-item mobile-nav-item justify-between gap-2">
@@ -71,7 +84,7 @@ export function MobileNav({links,userName}:{links:NavLink[];userName?:string|nul
       {typeof l.badge==="number"&&l.badge>0&&<span className="badge shrink-0">{l.badge>99?"99+":l.badge}</span>}
      </Link>)}
    </nav>
-   {userName&&<div className="px-3 py-2"><SignOutButton className="btn2 w-full" onDone={close}/></div>}
+   {profile&&<div className="px-3 py-2"><SignOutButton className="btn2 w-full" onDone={close}/></div>}
   </div>}
  </div>;
 }

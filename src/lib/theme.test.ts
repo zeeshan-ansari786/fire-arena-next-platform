@@ -10,7 +10,7 @@ describe("Fire Arena design system tokens",()=>{
   expect(css).toContain('[data-theme="night"]');
   for(const t of ["purple","emerald","white"])
    expect(css).not.toContain(`[data-theme="${t}"]`);
-  expect(css).toContain("@keyframes hero-float");
+  expect(css).not.toContain("hero-float");
   expect(css).toContain("@keyframes mobile-menu-in");
  });
  it("defines semantic surface, text and status roles",()=>{

@@ -25,3 +25,26 @@ export const ACHIEVEMENTS=[["first-match","First Match","Play your first verifie
 export function achievementsFor(s:{matches:number;wins:number;bestKills:number;bestPlacement:number|null;checkins:number;squadMatches:number}){const out:string[]=[];if(s.matches>=1)out.push("first-match");if(s.wins>=1)out.push("first-booyah");if(s.bestKills>=10)out.push("sharpshooter");if(s.matches>=5)out.push("consistent");if(s.bestPlacement&&s.bestPlacement<=3)out.push("podium");if(s.squadMatches>=1)out.push("team-player");if(s.checkins>=5)out.push("checkin-pro");if(s.wins>=3)out.push("champion");return out}
 export function safeReturnTo(v:string|null|undefined){return v&&v.startsWith("/")&&!v.startsWith("//")?v:"/dashboard"}
 export function tournamentPhase(t:{status:string;startsAt:Date;now?:Date}){const now=t.now??new Date();if(["draft","cancelled","completed"].includes(t.status))return t.status;if(now>=new Date(t.startsAt.getTime()+20*60000))return"completed";if(now>=t.startsAt)return"live";if(now>=new Date(t.startsAt.getTime()-30*60000))return"checkin";return"open"}
+/* UID / IGN validation: no spaces anywhere (join + profile). Patterns are
+   HTML `pattern` values (implicitly anchored); validators are the server truth. */
+export const GAME_UID_PATTERN="[0-9]{5,20}";
+export const IGN_PATTERN="\\S{2,40}";
+export function isValidGameUid(v:unknown):v is string{return typeof v==="string"&&/^[0-9]{5,20}$/.test(v)}
+export function isValidIgn(v:unknown):v is string{return typeof v==="string"&&v.length>=2&&v.length<=40&&/^\S+$/.test(v)}
+export const isValidNickname=isValidIgn;
+/** One roster line is exactly `UID Nickname` — one-token nickname, no extra words. */
+export function parseRosterLine(line:string):{uid:string;nickname:string}|null{const parts=line.trim().split(/\s+/).filter(Boolean);
+ if(parts.length!==2)return null;const[uid,nickname]=parts;
+ return isValidGameUid(uid)&&isValidIgn(nickname)?{uid,nickname}:null}
+export function parseRoster(text:string):{uid:string;nickname:string}[]|null{const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
+ const out:{uid:string;nickname:string}[]=[];for(const line of lines){const p=parseRosterLine(line);if(!p)return null;out.push(p)}return out}
+/* Check-in window: opens at checkinOpensAt (default 30 min before start),
+   closes at checkinClosesAt (default start). Both ends inclusive, matching
+   the server action — UI enable/disable and server must use this one helper. */
+export type CheckInWindow={opensAt:Date;closesAt:Date;state:"before"|"open"|"closed";canCheckIn:boolean};
+export function checkInWindow(input:{startsAt:Date;checkinOpensAt?:Date|null;checkinClosesAt?:Date|null;now?:Date}):CheckInWindow{
+ const now=input.now??new Date();
+ const opensAt=input.checkinOpensAt??new Date(input.startsAt.getTime()-30*60000);
+ const closesAt=input.checkinClosesAt??input.startsAt;
+ const state=now<opensAt?"before":now>closesAt?"closed":"open";
+ return{opensAt,closesAt,state,canCheckIn:state==="open"}}

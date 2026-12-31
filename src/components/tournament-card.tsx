@@ -2,13 +2,15 @@
 import Link from "next/link"; import {ArrowRight,Bookmark,BookmarkCheck,Clock,Users} from "lucide-react"; import type {Tournament} from "@/lib/demo";
 import {capacityText,modeInfo,statusLabel} from "@/lib/domain";
 import {toggleSave} from "@/app/actions";
+import {SubmitButton} from "@/components/submit-button";
+import {applyPointerTilt,resetPointerTilt} from "@/components/pointer-tilt";
 export function TournamentCard({t,saved,canSave}:{t:Tournament;saved?:boolean;canSave?:boolean}){
  const pct=t.slots>0?Math.min(100,Math.round((t.registered/t.slots)*100)):0;
  const left=Math.max(0,t.slots-t.registered);const mi=modeInfo(t.mode);
- const move=(e:React.MouseEvent<HTMLElement>)=>{const r=e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx",`${((e.clientX-r.left)/r.width)*100}%`);
-  e.currentTarget.style.setProperty("--my",`${((e.clientY-r.top)/r.height)*100}%`)};
- return <article className="card flex h-full min-h-[340px] flex-col" onMouseMove={move}>
+ // Kanban-style pointer-direction tilt (mouse/pen only; touch never tilts).
+ const move=(e:React.PointerEvent<HTMLElement>)=>applyPointerTilt(e.currentTarget,e,{maxRotateX:5,maxRotateY:7,maxRotateZ:0.8});
+ const leave=(e:React.PointerEvent<HTMLElement>)=>resetPointerTilt(e.currentTarget);
+ return <article className="card tilt-card flex h-full min-h-[340px] flex-col" onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave}>
  <div className="relative flex flex-wrap justify-between gap-2"><span className="chip">{mi.label} · {t.map}{mi.teamSize&&mi.teamSize>1?` · team of ${mi.teamSize}`:""}</span><span className="badge badge-info capitalize"><span aria-hidden="true">●</span> {statusLabel(t.status)}</span></div>
  <h3 className="relative text-2xl font-black mt-5">{t.title}</h3>
  <p className="relative muted leading-relaxed line-clamp-3 min-h-[72px]">{t.description}</p>
@@ -21,6 +23,6 @@ export function TournamentCard({t,saved,canSave}:{t:Tournament;saved?:boolean;ca
  <div className="relative mt-auto flex flex-wrap items-center gap-2 pt-5">
   <Link className="btn" href={`/tournaments/${t.slug}`}>View tournament <ArrowRight className="arrow-move" size={17}/></Link>
   {canSave&&t.id?<form action={toggleSave}><input type="hidden" name="tournamentId" value={t.id}/>
-   <button className="btn2" type="submit" aria-pressed={Boolean(saved)} aria-label={saved?`Remove ${t.title} from saved`:`Save ${t.title}`}>
-   {saved?<BookmarkCheck size={16}/>:<Bookmark size={16}/>} {saved?"Saved":"Save"}</button></form>:null}
+   <SubmitButton className="btn2" pendingText={saved?"Removing…":"Saving…"} aria-pressed={Boolean(saved)} aria-label={saved?`Remove ${t.title} from saved`:`Save ${t.title}`}>
+   {saved?<BookmarkCheck size={16}/>:<Bookmark size={16}/>} {saved?"Saved":"Save"}</SubmitButton></form>:null}
  </div></article>}

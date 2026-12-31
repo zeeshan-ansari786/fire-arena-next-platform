@@ -9,6 +9,8 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {acceptInvite,createInvite,createTeam,teamMemberAction} from "@/app/actions";
 import {SubmitButton} from "@/components/submit-button";
+import {FilterForm} from "@/components/filter-form";
+import {CopyButton} from "@/components/copy-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Teams — Fire Arena",
@@ -99,6 +101,8 @@ export default async function Page({searchParams}:
    <label className="block mt-4">Invite link
     <input readOnly value={`${origin}/teams?invite=${inviteToken}`}
      aria-label="Team invite link"/></label>
+   <CopyButton className="btn2 mt-3" text={`${origin}/teams?invite=${inviteToken}`}
+    label="Copy invite link"/>
   </section>}
 
   <div className="grid lg:grid-cols-3 gap-5 mt-8 items-start">
@@ -196,11 +200,13 @@ export default async function Page({searchParams}:
     <div className="card">
      <div className="flex flex-wrap items-center gap-3 justify-between">
       <h2 className="font-black text-2xl">Browse teams</h2>
-      <form method="get" className="flex gap-2" role="search">
+      <FilterForm className="flex flex-wrap items-center gap-2" ariaLabel="Search teams">
+       {inviteToken?<input type="hidden" name="invite" value={inviteToken}/>:null}
        <input name="q" defaultValue={q} placeholder="Search name or tag" aria-label="Search teams"
         className="field-inline" style={{width:200}}/>
-       <button className="btn2">Search</button>
-      </form>
+       <button className="btn2" type="submit">Search</button>
+       {q?<Link scroll={false} className="btn2" href={inviteToken?`/teams?invite=${encodeURIComponent(inviteToken)}`:"/teams"}>Clear</Link>:null}
+      </FilterForm>
      </div>
      {hasDatabase&&browseTeams.length===0&&!loadError&&
       <p className="muted mt-4">{q?`No teams match “${q}”.`:"No other teams yet — yours could be the first."}</p>}

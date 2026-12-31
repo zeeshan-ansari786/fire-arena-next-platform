@@ -69,7 +69,7 @@ export default async function Page(){
     <li key={n.id} className="well"><b>{n.title}</b>{!n.readAt?<span className="chip ml-2">new</span>:null}
     <div className="muted text-sm mt-1">{n.body}</div>
     <div className="muted text-xs mt-1">{formatIST(n.createdAt)}</div>
-    {n.href?<Link className="underline text-sm font-bold" href={n.href}>Open</Link>:null}</li>)}</ul>
+    {n.href&&n.href.startsWith("/")&&!n.href.startsWith("//")?<Link className="underline text-sm font-bold" href={n.href}>Open</Link>:null}</li>)}</ul>
     {unread?<form action={markNotificationsRead} className="mt-5"><SubmitButton className="btn2" pendingText="Marking read…">Mark all read</SubmitButton></form>:null}</>
    :<p className="muted mt-3">No notifications yet. Slot, check-in and result updates will appear here.</p>}
   </section>

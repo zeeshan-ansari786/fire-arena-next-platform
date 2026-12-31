@@ -10,6 +10,7 @@ import {getSession} from "@/lib/auth";
 import {createLft} from "@/app/actions";
 import {formatIST} from "@/lib/domain";
 import {SubmitButton} from "@/components/submit-button";
+import {FilterForm} from "@/components/filter-form";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Looking for Team — Fire Arena",
@@ -113,7 +114,7 @@ export default async function Page({searchParams}:
    <section className="card lg:col-span-2">
     <div className="flex flex-wrap items-center gap-3 justify-between">
      <h2 className="font-black text-2xl">Players looking now</h2>
-     <form method="get" className="flex flex-wrap gap-2" role="search" aria-label="Filter posts">
+     <FilterForm className="flex flex-wrap items-center gap-2" ariaLabel="Filter posts">
       <select name="mode" defaultValue={mode} aria-label="Filter by mode"
        className="field field-inline">
        <option value="">All modes</option>
@@ -122,9 +123,9 @@ export default async function Page({searchParams}:
        className="field field-inline">
        <option value="">All languages</option>
        {LANGUAGES.map(l=><option key={l} value={l}>{l}</option>)}</select>
-      <button className="btn2">Filter</button>
+      <button className="btn2" type="submit">Filter</button>
       {(mode||language)&&<Link className="btn2" href="/looking-for-team" scroll={false}>Clear</Link>}
-     </form>
+     </FilterForm>
     </div>
     {hasDatabase&&posts.length===0&&!loadError&&
      <p className="muted mt-5 leading-relaxed">

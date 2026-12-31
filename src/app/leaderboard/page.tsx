@@ -5,6 +5,7 @@ import {toggleFollow} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {competitionRanks,fieldCls,getViewer,pageParam} from "../tournaments/_server";
+import {SubmitButton} from "@/components/submit-button";
 
 const PAGE_SIZE=20;
 type Row={userId:string;name:string;username:string|null;profilePublic:boolean;points:number;kills:number;wins:number;matches:number;bestPlacement:number|null};
@@ -88,7 +89,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{mode?:s
     <td className="py-3 pr-3">{r.bestPlacement?`#${r.bestPlacement}`:"—"}</td>
     <td className="py-3">{viewer&&viewer.id!==r.userId&&r.profilePublic
       ?<form action={toggleFollow}><input type="hidden" name="followingId" value={r.userId}/>
-        <button className="btn2" type="submit" aria-pressed={following.has(r.userId)}>{following.has(r.userId)?"Following":"Follow"}</button></form>
+        <SubmitButton className="btn2" pendingText="Updating…" aria-pressed={following.has(r.userId)}>{following.has(r.userId)?"Following":"Follow"}</SubmitButton></form>
       :<span className="muted text-sm">{viewer?.id===r.userId?"—":viewer?"—":"Login to follow"}</span>}</td>
    </tr>)}</tbody></table></div>}
  </section>

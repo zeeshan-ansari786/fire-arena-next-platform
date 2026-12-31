@@ -14,7 +14,7 @@ export default async function Page({params}:{params:Promise<{username:string}>})
   <p className="muted text-lg mt-3">No database is connected, so public profiles cannot be loaded — and demo profiles are never invented.</p>
   <Link className="btn mt-8" href="/leaderboard">Leaderboard</Link></section></div>;
  }
- const [profile]=await db.select({id:s.user.id,name:s.user.name,username:s.user.username,bio:s.user.bio,
+ const [profile]=await db.select({id:s.user.id,name:s.user.name,username:s.user.username,image:s.user.image,bio:s.user.bio,
    preferredMode:s.user.preferredMode,language:s.user.language,profilePublic:s.user.profilePublic,createdAt:s.user.createdAt})
    .from(s.user).where(eq(s.user.username,decodeURIComponent(username))).limit(1);
  if(!profile) notFound();

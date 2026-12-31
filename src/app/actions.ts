@@ -1,6 +1,6 @@
 "use server";
 import {z} from "zod";import {redirect} from "next/navigation";import {headers} from "next/headers";import {revalidatePath} from "next/cache";
-import {and,asc,eq,sql} from "drizzle-orm";import {db,hasDatabase} from "@/db";import * as s from "@/db/schema";import {getSession} from "@/lib/auth";import {modeInfo,scoreBR,teamSizeForMode} from "@/lib/domain";import {createHash,randomBytes} from "node:crypto";
+import {and,asc,eq,sql} from "drizzle-orm";import {db,hasDatabase} from "@/db";import * as s from "@/db/schema";import {getSession} from "@/lib/auth";import {checkInWindow,isValidGameUid,isValidIgn,modeInfo,parseRoster,scoreBR,teamSizeForMode} from "@/lib/domain";import {createHash,randomBytes} from "node:crypto";
 async function requireUser(returnTo="/dashboard"){const session=await getSession(await headers());if(!session?.user)redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);if((session.user as any).banned)throw new Error("Account restricted");return session.user as any}
 function requireDb(){if(!hasDatabase||!db)throw new Error("Database not configured. Local demo is read-only for this action.");return db}
 async function notify(tx:any,userId:string,title:string,body:string,href:string,dedupeKey:string){await tx.insert(s.notifications).values({userId,title,body,href,dedupeKey}).onConflictDoNothing()}
@@ -8,8 +8,12 @@ async function audit(tx:any,actorId:string,action:string,entityType:string,entit
 export async function registerAction(formData:FormData){const slug=String(formData.get("slug")??"");redirect(`/tournaments/${slug}`)}
 export async function joinTournament(formData:FormData){
  const slug=String(formData.get("slug"));const user=await requireUser(`/tournaments/${slug}`);const database=requireDb();
- const rosterRaw=String(formData.get("roster")??"").split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{const[uid,...rest]=line.split(/\s+/);return{uid,nickname:rest.join(" ")||uid}});
- const parsed=z.object({gameUid:z.string().regex(/^[0-9]{5,20}$/),nickname:z.string().min(2).max(40),idempotencyKey:z.string().min(8).max(80)}).parse({gameUid:formData.get("gameUid"),nickname:formData.get("nickname"),idempotencyKey:formData.get("idempotencyKey")||randomBytes(12).toString("hex")});
+ const back=(code:string):never=>redirect(`/tournaments/${encodeURIComponent(slug)}?error=${code}`);
+ const gameUid=String(formData.get("gameUid")??"");const nickname=String(formData.get("nickname")??"");
+ if(!isValidGameUid(gameUid))back("invalid-uid");
+ if(!isValidIgn(nickname))back("invalid-ign");
+ const rosterRaw=parseRoster(String(formData.get("roster")??""))??back("invalid-roster");
+ const parsed={gameUid,nickname,idempotencyKey:String(formData.get("idempotencyKey")||randomBytes(12).toString("hex")).slice(0,80)};
  const result=await database.transaction(async tx=>{
   const [t]=await tx.select().from(s.tournaments).where(eq(s.tournaments.slug,slug)).for("update");if(!t)throw new Error("Tournament not found");
   if(!["open","checkin"].includes(t.status))throw new Error("Registration is closed");
@@ -17,10 +21,9 @@ export async function joinTournament(formData:FormData){
   if(new Date()>=t.startsAt)throw new Error("Registration is closed — match has started");
   const mi=modeInfo(t.mode);if(!mi.teamSize)throw new Error("Tournament mode unavailable — contact organizer");
   const need=mi.teamSize;
-  if(rosterRaw.length!==need-1)throw new Error(need===1?"Solo tournament — no teammates allowed":`Exactly ${need-1} teammate(s) required, one per line: UID Nickname`);
-  if(rosterRaw.some(r=>!/^[0-9]{5,20}$/.test(r.uid)))throw new Error("Teammate UID must be 5-20 digits");
+  if(rosterRaw.length!==need-1)back("invalid-roster-count");
   const roster=[{uid:parsed.gameUid,nickname:parsed.nickname},...rosterRaw];
-  if(new Set(roster.map(r=>r.uid)).size!==roster.length)throw new Error("Duplicate UID in roster");
+  if(new Set(roster.map(r=>r.uid)).size!==roster.length)back("duplicate-uid");
   const existing=await tx.select().from(s.registrations).where(and(eq(s.registrations.tournamentId,t.id),eq(s.registrations.userId,user.id)));
   if(existing[0])return existing[0];
   const confirmed=await tx.select({n:sql<number>`count(*)::int`}).from(s.registrations).where(and(eq(s.registrations.tournamentId,t.id),eq(s.registrations.status,"confirmed")));
@@ -36,10 +39,15 @@ export async function cancelRegistration(formData:FormData){const user=await req
    if(next){await tx.update(s.registrations).set({status:"confirmed",waitlistPosition:null,updatedAt:new Date()}).where(eq(s.registrations.id,next.id));await notify(tx,next.userId,"Slot confirmed","Waitlist se slot mil gaya. Check-in time dekho.","/my-matches",`promote:${next.id}`)}}
   await audit(tx,user.id,"registration.cancel","registration",id)});revalidatePath("/my-matches")}
 export async function checkIn(formData:FormData){const user=await requireUser("/my-matches");const database=requireDb();const id=String(formData.get("id"));
+ const slug=String(formData.get("slug")??"");const back=(code:string):never=>redirect(/^[a-z0-9-]+$/.test(slug)?`/tournaments/${slug}?error=${code}`:`/my-matches?error=${code}`);
  const [row]=await database.select({reg:s.registrations,t:s.tournaments}).from(s.registrations).innerJoin(s.tournaments,eq(s.tournaments.id,s.registrations.tournamentId)).where(and(eq(s.registrations.id,id),eq(s.registrations.userId,user.id)));
- if(!row||row.reg.status!=="confirmed")throw new Error("Only confirmed players can check in");const now=new Date();const opens=row.t.checkinOpensAt??new Date(row.t.startsAt.getTime()-30*60000);
- if(now<opens||now>row.t.startsAt)throw new Error("Check-in window is not open");
- await database.update(s.registrations).set({checkedInAt:now,updatedAt:now}).where(eq(s.registrations.id,id));revalidatePath("/my-matches")}
+ if(!row||row.reg.status!=="confirmed"||row.t.status==="cancelled")back("checkin-not-confirmed");
+ if(row.reg.checkedInAt)redirect("/my-matches?checkedin=1");
+ const now=new Date();const win=checkInWindow({startsAt:row.t.startsAt,checkinOpensAt:row.t.checkinOpensAt,checkinClosesAt:row.t.checkinClosesAt,now});
+ if(win.state==="before")back("checkin-early");
+ if(win.state==="closed")back("checkin-closed");
+ await database.update(s.registrations).set({checkedInAt:now,updatedAt:now}).where(and(eq(s.registrations.id,id),eq(s.registrations.userId,user.id)));
+ revalidatePath("/my-matches");revalidatePath(`/tournaments/${row.t.slug}`);redirect("/my-matches?checkedin=1")}
 export async function toggleSave(formData:FormData){const user=await requireUser("/tournaments");const database=requireDb();const tournamentId=String(formData.get("tournamentId"));
  const existing=await database.select().from(s.savedTournaments).where(and(eq(s.savedTournaments.userId,user.id),eq(s.savedTournaments.tournamentId,tournamentId)));
  if(existing[0])await database.delete(s.savedTournaments).where(and(eq(s.savedTournaments.userId,user.id),eq(s.savedTournaments.tournamentId,tournamentId)));
@@ -109,4 +117,41 @@ export async function adminAction(formData:FormData){const user=await requireUse
   if(action==="resolve-dispute")await tx.update(s.disputes).set({status:"resolved",decision:String(formData.get("decision")||""),resolvedAt:new Date()}).where(eq(s.disputes.id,id));
   await audit(tx,user.id,`admin.${action}`,"entity",id)});revalidatePath("/admin")}
 export async function updateProfile(formData:FormData){const user=await requireUser("/profile");const database=requireDb();
- await database.update(s.user).set({name:String(formData.get("name")||user.name),username:String(formData.get("username")||user.username),gameUid:String(formData.get("gameUid")||user.gameUid),bio:String(formData.get("bio")||""),preferredMode:String(formData.get("preferredMode")||""),language:String(formData.get("language")||"en"),profilePublic:formData.get("profilePublic")==="on",updatedAt:new Date()}).where(eq(s.user.id,user.id));revalidatePath("/profile")}
+ const username=String(formData.get("username")??"");const gameUid=String(formData.get("gameUid")??"");
+ if(gameUid&&!isValidGameUid(gameUid))redirect("/profile?error=invalid-uid");
+ if(username&&!/^[A-Za-z0-9_.-]{1,40}$/.test(username))redirect("/profile?error=invalid-username");
+ // Photo: "keep"/absent leaves user.image untouched, "" removes it, a data
+ // URL replaces it. Only raster types the client produces, decoded size
+ // capped at 256 KB, magic bytes must match the declared type (no spoofed
+ // MIME, no SVG/script payloads stored as avatars).
+ const imageField=formData.get("image");
+ let imagePatch:{image:string|null}|Record<string,never>={};
+ if(typeof imageField==="string"&&imageField!=="keep"){
+  if(imageField==="")imagePatch={image:null};
+  else{
+   const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(imageField);
+   if(!m)redirect("/profile?error=invalid-image");
+   const bytes=Buffer.from(m![2],"base64");
+   const magicOk=bytes.length>0&&bytes.length<=256*1024&&(m![1]==="png"
+    ?bytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))
+    :m![1]==="jpeg"?(bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)
+    :(bytes.subarray(0,4).toString("ascii")==="RIFF"&&bytes.subarray(8,12).toString("ascii")==="WEBP"));
+   if(!magicOk)redirect("/profile?error=invalid-image");
+   imagePatch={image:imageField};
+  }
+ }
+ // Friendly taken-checks before the unique constraints bite.
+ if(username){const [taken]=await database.select({id:s.user.id}).from(s.user)
+   .where(and(eq(s.user.username,username),sql`${s.user.id} <> ${user.id}`)).limit(1);
+  if(taken)redirect("/profile?error=username-taken");}
+ if(gameUid){const [taken]=await database.select({id:s.user.id}).from(s.user)
+   .where(and(eq(s.user.gameUid,gameUid),sql`${s.user.id} <> ${user.id}`)).limit(1);
+  if(taken)redirect("/profile?error=uid-taken");}
+ let conflict=false;
+ try{
+  await database.update(s.user).set({name:String(formData.get("name")||user.name),username:username||user.username,gameUid:gameUid||user.gameUid,bio:String(formData.get("bio")||"").slice(0,280),preferredMode:String(formData.get("preferredMode")||""),language:String(formData.get("language")||"en"),profilePublic:formData.get("profilePublic")==="on",...imagePatch,updatedAt:new Date()}).where(eq(s.user.id,user.id));
+ }catch{conflict=true;} // unique-constraint race after the checks above
+ if(conflict)redirect("/profile?error=conflict");
+ revalidatePath("/profile");revalidatePath("/","layout");
+ if(username)revalidatePath(`/profile/${username}`);
+ redirect("/profile?saved=1")}

@@ -7,6 +7,7 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {createSupport,replySupport} from "@/app/actions";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Support — Fire Arena",
@@ -78,7 +79,7 @@ export default async function Page({searchParams}:
       <label>What happened?
        <textarea name="body" required minLength={3} maxLength={2000} rows={5}
         placeholder="Tournament name, your game UID, what you expected, and what actually happened."/></label>
-      <button className="btn justify-center"><Send size={16}/> Send ticket</button>
+      <SubmitButton className="btn justify-center" pendingText="Sending ticket…"><Send size={16}/> Send ticket</SubmitButton>
       <p className="muted text-sm">One ticket per problem. Never share your password or OTP in a ticket.</p>
      </form>
      :<p className="muted mt-3">Ticket creation needs the database, which is not configured here.</p>}
@@ -128,7 +129,7 @@ export default async function Page({searchParams}:
         <option value="open">Open — still need help</option>
         <option value="closed">Closed — problem solved</option>
        </select></label>
-      <button className="btn justify-center"><Send size={16}/> Send reply</button>
+      <SubmitButton className="btn justify-center" pendingText="Sending reply…"><Send size={16}/> Send reply</SubmitButton>
      </form>}
     </>:<div className="text-center p-8">
      <h2 className="font-black text-2xl">No ticket selected</h2>

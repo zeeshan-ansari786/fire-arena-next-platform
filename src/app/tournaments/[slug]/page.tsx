@@ -4,17 +4,18 @@ import {randomUUID} from "node:crypto";
 import {and,asc,desc,eq,inArray} from "drizzle-orm";
 import {ArrowLeft,Bookmark,BookmarkCheck,KeyRound,Lock} from "lucide-react";
 import {getTournament} from "@/lib/tournaments";
-import {PLACEMENT_POINTS,capacityText,formatIST,modeInfo,statusLabel} from "@/lib/domain";
+import {GAME_UID_PATTERN,IGN_PATTERN,PLACEMENT_POINTS,capacityText,checkInWindow,formatIST,modeInfo,statusLabel} from "@/lib/domain";
 import {checkIn,cancelRegistration,joinTournament,toggleSave} from "@/app/actions";
 import {db,hasDatabase} from "@/db";
 import * as s from "@/db/schema";
 import {TournamentTabs} from "@/components/tournament-tabs";
+import {SubmitButton} from "@/components/submit-button";
 import {actionFor,competitionRanks,fieldCls,getViewer,isDemo,roomCredentialsFor,roomWindow} from "../_server";
 
 const TABS=[["overview","Overview"],["participants","Participants"],["results","Results"],["rules","Rules & scoring"]] as const;
 type Tab=typeof TABS[number][0];
 
-export default async function Page({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{tab?:string}>}){
+export default async function Page({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{tab?:string;error?:string}>}){
  const {slug}=await params;
  const sp=await searchParams;
  const tab:Tab=(TABS.some(([v])=>v===sp.tab)?sp.tab:"overview") as Tab;
@@ -75,6 +76,15 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  const ranks=competitionRanks(verified,r=>`${r.points}:${r.kills}`);
  // Match timeline derived only from server/demo state already on this page.
  const checkinAt=row?.checkinOpensAt??(startsAt?new Date(startsAt.getTime()-30*60000):null);
+ const checkinWin=row?checkInWindow({startsAt:row.startsAt,checkinOpensAt:row.checkinOpensAt,checkinClosesAt:row.checkinClosesAt,now}):null;
+ const errorMsg=({ "invalid-uid":"Free Fire UID must be 5-20 digits, with no spaces. Check it and join again.",
+  "invalid-ign":"In-game nickname must be 2-40 characters with no spaces (one word, exactly as in game). Fix it and join again.",
+  "invalid-roster":"Teammate lines must be exactly: UID + one-word nickname, e.g. 234567890 TeammateOne. Nicknames cannot contain spaces.",
+  "invalid-roster-count":`Enter exactly ${Math.max(0,teamSize-1)} teammate line(s), one per line: UID Nickname.`,
+  "duplicate-uid":"Duplicate UID in roster — every player needs their own UID.",
+  "checkin-early":`Check-in is not open yet${checkinAt?` — it opens ${formatIST(checkinAt)}`:""}. The Check in button enables then.`,
+  "checkin-closed":"Check-in window has closed for this match.",
+  "checkin-not-confirmed":"Only confirmed players can check in."} as Record<string,string>)[sp.error??""];
  const cancelled=t.status==="cancelled"||row?.status==="cancelled";
  const timeline:{label:string;meta:string;state:"done"|"current"|"upcoming"|"blocked"}[]=[
   {label:"Registration",meta:row?.registrationClosesAt?`Closes ${formatIST(row.registrationClosesAt)}`:joinOpen?"Open now":"Closed",
@@ -113,6 +123,7 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
  </ol></div>
  {row?.delayReason?<p className="alert alert-warning mt-5" role="status"><b>Delayed:</b> {row.delayReason}</p>:null}
  {row?.cancelReason?<p className="alert alert-error mt-5" role="status"><b>Cancelled:</b> {row.cancelReason}</p>:null}
+ {errorMsg?<p className="alert alert-error mt-5" role="alert">{errorMsg}</p>:null}
  {loadError?<p className="alert alert-error mt-5" role="alert">Live details (participants, results, your registration) could not be loaded. Refresh to retry — nothing was changed.</p>:null}
 
  {/* Next action / join */}
@@ -127,17 +138,23 @@ export default async function Page({params,searchParams}:{params:Promise<{slug:s
      <span className="muted">{mine.checkedInAt?`Checked in ${formatIST(mine.checkedInAt)}`:"Not checked in yet"}{mine.status==="waitlisted"&&mine.waitlistPosition?` · waitlist #${mine.waitlistPosition}`:""}</span></p>
      {next?<p className="muted mt-2">{next.label}{next.at?` (${formatIST(next.at)})`:""}</p>:null}
      <div className="mt-4 flex flex-wrap gap-3">
-      {mine.status==="confirmed"&&!mine.checkedInAt?<form action={checkIn}><input type="hidden" name="id" value={mine.id}/><button className="btn btn-lg" type="submit">Check in</button></form>:null}
+      {mine.status==="confirmed"&&!mine.checkedInAt?(checkinWin?.canCheckIn&&!cancelled
+       ?<form action={checkIn}><input type="hidden" name="id" value={mine.id}/><input type="hidden" name="slug" value={slug}/><SubmitButton className="btn btn-lg" pendingText="Checking in…">Check in</SubmitButton></form>
+       :<span><button className="btn btn-lg" type="button" disabled aria-describedby="checkin-opens">{cancelled?"Check-in unavailable":checkinWin?.state==="closed"?"Check-in closed":"Check in"}</button>
+        <span id="checkin-opens" className="muted text-sm block mt-2">{cancelled?"Tournament cancelled.":checkinWin?.state==="closed"?`Check-in closed at ${formatIST(checkinWin.closesAt)}.`:checkinWin?`Check-in opens ${formatIST(checkinWin.opensAt)} — button enables then.`:"Check-in opens 30 minutes before start."}</span></span>):null}
       <Link className="btn2" href="/my-matches">Open in My Matches</Link>
       <form action={cancelRegistration}><input type="hidden" name="id" value={mine.id}/><button className="btn2" type="submit">Cancel registration</button></form>
      </div></>
    :joinOpen?<form action={joinTournament} className="mt-2 grid gap-4 sm:grid-cols-2">
      <input type="hidden" name="slug" value={slug}/>
      <input type="hidden" name="idempotencyKey" value={idempotencyKey}/>
-     <label>Your Free Fire UID<input name="gameUid" required pattern="[0-9]{5,20}" inputMode="numeric" defaultValue={viewer.gameUid??""} placeholder="e.g. 123456789"/></label>
-     <label>Your in-game nickname<input name="nickname" required minLength={2} maxLength={40} placeholder="Nickname shown in room"/></label>
+     <label>Your Free Fire UID<input name="gameUid" required pattern={GAME_UID_PATTERN} title="Free Fire UID: 5-20 digits, no spaces" aria-describedby="uid-help" inputMode="numeric" autoComplete="off" defaultValue={viewer.gameUid??""} placeholder="e.g. 123456789"/>
+      <span id="uid-help" className="muted text-sm block mt-1">Digits only, no spaces.</span></label>
+     <label>Your in-game nickname<input name="nickname" required pattern={IGN_PATTERN} title="In-game nickname: 2-40 characters, no spaces" aria-describedby="ign-help" minLength={2} maxLength={40} autoComplete="off" placeholder="e.g. ShadowX"/>
+      <span id="ign-help" className="muted text-sm block mt-1">One word, exactly as in game — no spaces.</span></label>
      {teamSize>1?<label className="sm:col-span-2">Teammates — {teamSize-1} required, one per line: <span className="muted">UID Nickname</span>
-       <textarea name="roster" required rows={teamSize-1} className={fieldCls} placeholder={"234567890 TeammateOne\n345678901 TeammateTwo"}/></label>:null}
+       <textarea name="roster" required rows={teamSize-1} className={fieldCls} title="One teammate per line: UID + one-word nickname, no spaces in nicknames" aria-describedby="roster-help" placeholder={"234567890 TeammateOne\n345678901 TeammateTwo"}/>
+       <span id="roster-help" className="muted text-sm block mt-1">Exactly UID + one-word nickname per line. Nicknames cannot contain spaces.</span></label>:null}
      <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
       <button className="btn btn-lg" type="submit">{registered>=t.slots?"Join waitlist":"Join free"}</button>
       <span className="muted text-sm">Double-tapping Join is safe — one registration per account.</span>

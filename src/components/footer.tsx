@@ -9,7 +9,7 @@ const columns:{title:string;links:[string,string][]}[]=[
  {title:"Account",links:[["/dashboard","Dashboard"],["/my-matches","My Matches"],
   ["/profile","Profile"],["/statistics","Statistics"],["/notifications","Notifications"],
   ["/support","Support"],["/login","Login"],["/register","Register"]]},
- {title:"Host",links:[["/about","About"],["/features","Features"],["/organizers","For organizers"],["/organizer","Host a tournament"],["/guides","Organizer guide"],["/support","Support"]]},
+ {title:"Host",links:[["/about","About"],["/features","Features"],["/organizers","For organizers"],["/organizer","Host a tournament"],["/guides/organizer-hosting-checklist","Organizer guide"],["/support","Support"]]},
 ];
 
 export function Footer(){
@@ -25,7 +25,7 @@ export function Footer(){
      Free Fire custom-room tournaments with transparent points and verified results.</p>
     <p className="mt-3 text-sm footer-muted">
      Staging build · real money disabled · free entry only</p>
-    <button className="btn2 footer-top-btn mt-4" onClick={()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>
+    <button type="button" className="btn2 footer-top-btn mt-4" onClick={()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>
      <ArrowUp size={16}/> Back to top</button>
    </div>
    {columns.map(col=><nav key={col.title} aria-label={col.title} className="min-w-0">

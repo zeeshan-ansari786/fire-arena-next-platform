@@ -1,8 +1,8 @@
 import Link from "next/link"; import {ArrowRight,ShieldCheck,Timer,Trophy} from "lucide-react";
-import {listTournaments} from "@/lib/tournaments"; import {TournamentCard} from "@/components/tournament-card"; import {Reveal} from "@/components/reveal";
+import {listTournaments} from "@/lib/tournaments"; import {TournamentCard} from "@/components/tournament-card"; import {Reveal} from "@/components/reveal"; import {HeroTilt} from "@/components/hero-tilt";
 import {joinableLabel,modeInfo,statusLabel} from "@/lib/domain";
 export default async function Home(){const{items,source}=await listTournaments();const joinable=items.filter(t=>["open","checkin"].includes(t.status)&&t.registered<t.slots);const featured=joinable[0]??items[0];const anyLive=items.some(t=>t.status==="live");return <div className="wrap">
-<section className="panel hero rise mt-5 p-6 md:p-9">
+<HeroTilt className="panel hero rise mt-5 p-6 md:p-9">
 <div className="hero-grid"/><div className="hero-glow"/>
 <svg className="hero-ring" viewBox="0 0 200 200" fill="none" aria-hidden="true">
  <g className="spin"><circle cx="100" cy="100" r="88" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="6 10"/>
@@ -21,7 +21,7 @@ export default async function Home(){const{items,source}=await listTournaments()
 </div>{featured?<div className="well relative mt-5 max-w-xl"><span className="chip">{statusLabel(featured.status)} · {modeInfo(featured.mode).label} · {featured.map}</span>
 <p className="font-black text-xl mt-2">{featured.title}</p><p className="muted text-sm mt-1">{featured.startsAt} · {featured.registered}/{featured.slots} {modeInfo(featured.mode).unit} filled</p>
 <Link className="btn mt-3" href={`/tournaments/${featured.slug}`}>Open match <ArrowRight className="arrow-move" size={16}/></Link></div>:null}
-</div></section>
+</div></HeroTilt>
 <section className="mt-8"><Reveal><div className="flex items-end justify-between gap-4"><div><span className="chip">{anyLive?"Live now":"Upcoming"}</span><h2 className="text-3xl md:text-4xl font-black mt-3">Open tournaments</h2></div>
 <Link className="btn2 hide-mobile" href="/tournaments">View all <ArrowRight className="arrow-move" size={16}/></Link></div></Reveal>
 <div className="grid md:grid-cols-3 gap-5 mt-5">{items.map((t,i)=><Reveal key={t.slug} delay={i*110}><TournamentCard t={t}/></Reveal>)}</div></section>

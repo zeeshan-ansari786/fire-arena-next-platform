@@ -7,6 +7,8 @@ import * as s from "@/db/schema";
 import {getSession} from "@/lib/auth";
 import {adminAction,replySupport} from "@/app/actions";
 import {formatIST} from "@/lib/domain";
+import {SubmitButton} from "@/components/submit-button";
+import {FilterForm} from "@/components/filter-form";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Admin — Fire Arena",
@@ -20,6 +22,7 @@ export default async function Page({searchParams}:
  const sp=await searchParams;
  const tab=TABS.some(([id])=>id===sp.tab)?sp.tab!:"overview";
  const q=(sp.q??"").trim().slice(0,80);
+ const resultStatus=["provisional","verified"].includes(sp.status??"")?sp.status!:"";
  const session=await getSession(await headers());
  const me=session?.user as ({id:string;name?:string;role?:string;banned?:boolean}|undefined);
  const isAdmin=me?.role==="admin";
@@ -59,12 +62,11 @@ export default async function Page({searchParams}:
      .orderBy(desc(s.user.createdAt)).limit(50);
    }
    if(tab==="results"){
-    const status=["provisional","verified"].includes(sp.status??"")?sp.status!:"";
     results=await db.select({r:s.results,tournament:s.tournaments.title,player:s.user.name})
      .from(s.results)
      .innerJoin(s.tournaments,eq(s.tournaments.id,s.results.tournamentId))
      .leftJoin(s.user,eq(s.user.id,s.results.userId))
-     .where(status?eq(s.results.status,status):undefined)
+     .where(resultStatus?eq(s.results.status,resultStatus):undefined)
      .orderBy(desc(s.results.createdAt)).limit(60);
    }
    if(tab==="disputes"){
@@ -139,13 +141,17 @@ export default async function Page({searchParams}:
 
    {tab==="overview"&&<section className="mt-6 grid gap-5">
     <div className="grid md:grid-cols-4 gap-5">
-     {([["Users",counts.users,"users"],["Tournaments",counts.tournaments,"overview"],
-        ["Registrations",counts.registrations,"overview"],["Teams",counts.teams,"overview"],
-        ["Provisional results",counts.provisional,"results"],["Open disputes",counts.disputes,"disputes"],
-        ["Open support tickets",counts.support,"support"]] as const)
-      .map(([label,n,target])=><Link key={label} className="card" href={`/admin?tab=${target}`} scroll={false}>
-       <span className="muted text-sm">{label}</span>
-       <b className="stat-value block text-4xl mt-2">{hasDatabase?n:"—"}</b></Link>)}
+     {([["Users",counts.users,"/admin?tab=users"],["Tournaments",counts.tournaments,"/organizer"],
+        ["Registrations",counts.registrations,null],["Teams",counts.teams,"/teams"],
+        ["Provisional results",counts.provisional,"/admin?tab=results"],["Open disputes",counts.disputes,"/admin?tab=disputes"],
+        ["Open support tickets",counts.support,"/admin?tab=support"]] as const)
+      .map(([label,n,target])=>target
+       ?<Link key={label} className="card" href={target} scroll={false}>
+        <span className="muted text-sm">{label}</span>
+        <b className="stat-value block text-4xl mt-2">{hasDatabase?n:"—"}</b></Link>
+       :<div key={label} className="card">
+        <span className="muted text-sm">{label}</span>
+        <b className="stat-value block text-4xl mt-2">{hasDatabase?n:"—"}</b></div>)}
     </div>
     <div className="card">
      <h2 className="font-black text-2xl flex items-center gap-2">
@@ -162,12 +168,13 @@ export default async function Page({searchParams}:
    {tab==="users"&&<section className="card mt-6">
     <div className="flex flex-wrap items-center gap-3 justify-between">
      <h2 className="font-black text-2xl">Users &amp; roles</h2>
-     <form method="get" className="flex gap-2" role="search">
+     <FilterForm className="flex flex-wrap items-center gap-2" ariaLabel="Search users">
       <input type="hidden" name="tab" value="users"/>
       <input name="q" defaultValue={q} placeholder="Name, email or username"
        aria-label="Search users" className="field-inline" style={{width:230}}/>
-      <button className="btn2">Search</button>
-     </form>
+      <button className="btn2" type="submit">Search</button>
+      {q?<Link scroll={false} className="btn2" href="/admin?tab=users">Clear</Link>:null}
+     </FilterForm>
     </div>
     {hasDatabase&&users.length===0&&!loadError&&
      <p className="muted mt-4">{q?`No users match “${q}”.`:"No users yet."}</p>}
@@ -194,12 +201,12 @@ export default async function Page({searchParams}:
           <option value="player">player</option>
           <option value="organizer">organizer</option>
           <option value="admin">admin</option></select></label>
-         <button className="btn2">Save role</button>
+         <SubmitButton className="btn2" pendingText="Saving role…">Save role</SubmitButton>
         </form>
         <form action={adminAction}>
          <input type="hidden" name="action" value={u.banned?"unban":"ban"}/>
          <input type="hidden" name="id" value={u.id}/>
-         <button className="btn2">{u.banned?"Unban account":"Ban account"}</button>
+         <SubmitButton className="btn2" pendingText={u.banned?"Unbanning…":"Banning…"}>{u.banned?"Unban account":"Ban account"}</SubmitButton>
         </form>
        </div>}
      </article>;})}
@@ -213,6 +220,8 @@ export default async function Page({searchParams}:
      <div className="flex gap-2">
       {[["","All"],["provisional","Provisional"],["verified","Verified"]].map(([v,label])=>
        <Link key={label} className="btn2 btn-sm" scroll={false}
+        aria-current={resultStatus===v?"true":undefined}
+        style={resultStatus===v?{borderColor:"var(--border-strong)"}:undefined}
         href={`/admin?tab=results${v?`&status=${v}`:""}`}>{label}</Link>)}
      </div>
     </div>
@@ -238,7 +247,7 @@ export default async function Page({searchParams}:
        {!r.verified?<form action={adminAction}>
          <input type="hidden" name="action" value="verify-result"/>
          <input type="hidden" name="id" value={r.id}/>
-         <button className="btn">Verify result</button>
+         <SubmitButton className="btn" pendingText="Verifying…">Verify result</SubmitButton>
          <p className="muted text-sm mt-2">
           Check the screenshot proof and room record first. Verification also awards achievements.</p>
         </form>
@@ -258,7 +267,7 @@ export default async function Page({searchParams}:
          </div>
          <label>Correction reason<input name="reason" required maxLength={300}
           placeholder="Example: Screenshot shows 3rd place, not 6th"/></label>
-         <button className="btn2 justify-center">Save correction</button>
+         <SubmitButton className="btn2 justify-center" pendingText="Saving correction…">Save correction</SubmitButton>
          <p className="muted text-sm">
           Points are recalculated with the standard formula and the before/after
           values are kept in result history.</p>
@@ -290,7 +299,7 @@ export default async function Page({searchParams}:
        <label>Decision (shown in the record)
         <textarea name="decision" required maxLength={1000} rows={3}
          placeholder="What you checked, what you decided, and whether the result changed."/></label>
-       <button className="btn justify-center">Resolve dispute</button>
+       <SubmitButton className="btn justify-center" pendingText="Resolving…">Resolve dispute</SubmitButton>
        <p className="muted text-sm">
         If the result itself must change, correct it in the Results tab as well —
         resolving a dispute does not edit points.</p>
@@ -307,7 +316,7 @@ export default async function Page({searchParams}:
       <p className="muted mt-3">No support tickets yet.</p>}
      <div className="grid gap-3 mt-4">
       {tickets.map(({t,player})=><Link key={t.id} href={`/admin?tab=support&ticket=${t.id}`} scroll={false}
-        className="well block"
+        className="well block" aria-current={selectedTicket?.id===t.id?"true":undefined}
         style={selectedTicket?.id===t.id?{borderColor:"var(--border-strong)"}:undefined}>
         <b className="block">{t.subject}</b>
         <span className="muted text-sm block mt-1">{player} · updated {formatIST(t.updatedAt)}</span>
@@ -344,7 +353,7 @@ export default async function Page({searchParams}:
          <option value="resolved">Resolved</option>
          <option value="closed">Closed</option>
         </select></label>
-       <button className="btn justify-center">Send reply</button>
+       <SubmitButton className="btn justify-center" pendingText="Sending reply…">Send reply</SubmitButton>
       </form>
      </>:<div className="text-center p-8">
       <h2 className="font-black text-2xl">No ticket selected</h2>

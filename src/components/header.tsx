@@ -4,13 +4,14 @@ import {and,eq,isNull,sql} from "drizzle-orm";
 import {Bell} from "lucide-react";
 import {SearchDialog} from "./search-dialog";
 import {MobileNav,SignOutButton,type NavLink} from "./mobile-nav";
+import {Avatar} from "./avatar";
 import {getSession} from "@/lib/auth";
 import {db,hasDatabase} from "@/db";
 import {notifications} from "@/db/schema";
 
 export async function Header(){
  const session=await getSession(await headers());
- const user=session?.user as ({id:string;name?:string;username?:string|null;role?:string}|undefined);
+ const user=session?.user as ({id:string;name?:string;username?:string|null;image?:string|null;role?:string}|undefined);
  let unread=0;
  if(user&&hasDatabase&&db){
   try{const [row]=await db.select({n:sql<number>`count(*)::int`}).from(notifications)
@@ -29,7 +30,7 @@ export async function Header(){
  const mobile:NavLink[]=[
   ...desktop,
   {href:"/looking-for-team",label:"Looking for Team"},
-  ...(user?[{href:"/my-matches",label:"My Matches"},{href:"/profile",label:"Profile"},
+  ...(user?[{href:"/my-matches",label:"My Matches"},
             {href:"/statistics",label:"Statistics"}]:[]),
   ...(user?[{href:"/notifications",label:"Notifications",badge:unread},{href:"/support",label:"Support"}]
         :[{href:"/login",label:"Login"},{href:"/register",label:"Register"}]),
@@ -50,14 +51,18 @@ export async function Header(){
      <Bell size={18}/>
      {unread>0&&<span aria-hidden="true" className="badge-count num">{unread>99?"99+":unread}</span>}
     </Link>
-    <Link className="btn2 header-user min-w-0 truncate" href="/dashboard">
-     {user.username?`@${user.username}`:(user.name??"Dashboard")}</Link>
+    <Link href="/profile" aria-label={`Your profile${user.username?`, @${user.username}`:""}`}
+     className="flex h-11 min-w-0 shrink-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--well)] p-0.5 pr-0.5 transition hover:border-[var(--border-strong)] min-[1280px]:pr-4">
+     <Avatar image={user.image} name={user.name} username={user.username} size={38}/>
+     <span className="hidden max-w-28 truncate font-bold min-[1280px]:inline">
+      {user.username?`@${user.username}`:(user.name??"Profile")}</span>
+    </Link>
     <SignOutButton wrapperClassName="hidden shrink-0 items-center gap-2 lg:inline-flex"/>
    </>:<>
     <Link className="btn2 header-auth shrink-0" href="/login">Login</Link>
     <Link className="btn header-auth shrink-0" href="/register">Register</Link>
    </>}
-   <MobileNav links={mobile} userName={user?(user.username?`@${user.username}`:(user.name??"Player")):null}/>
+   <MobileNav links={mobile} profile={user?{name:user.name??"Player",username:user.username??null,image:user.image??null}:null}/>
   </div>
  </div></header>;
 }

@@ -6,8 +6,9 @@ import * as s from "@/db/schema";
 import {ACHIEVEMENTS,formatIST} from "@/lib/domain";
 import {recentVerified,verifiedStats} from "../tournaments/_server";
 import {SubmitButton} from "@/components/submit-button";
+import {Avatar} from "@/components/avatar";
 
-export type ProfileUser={id:string;name:string;username:string|null;bio:string|null;preferredMode:string|null;language:string|null;profilePublic:boolean;createdAt:Date};
+export type ProfileUser={id:string;name:string;username:string|null;image?:string|null;bio:string|null;preferredMode:string|null;language:string|null;profilePublic:boolean;createdAt:Date};
 
 export async function ProfileView({profile,viewerId}:{profile:ProfileUser;viewerId:string|null}){
  const [stats,recent,awarded,followCounts,isFollowing]=await Promise.all([
@@ -26,8 +27,13 @@ export async function ProfileView({profile,viewerId}:{profile:ProfileUser;viewer
  const isOwn=viewerId===profile.id;
  return <div>
   <section className="panel hero p-8 md:p-10"><div className="hero-grid"/><div className="hero-glow"/><div className="relative">
-   <span className="chip chip-live">{profile.profilePublic?"Public profile":"Private profile"}{isOwn?" · yours":""}</span>
-   <h1 className="text-5xl font-black mt-4">{profile.name}</h1>
+   <div className="flex flex-wrap items-center gap-5">
+    <Avatar image={profile.image} name={profile.name} username={profile.username} size={88}/>
+    <div className="min-w-0">
+     <span className="chip chip-live">{profile.profilePublic?"Public profile":"Private profile"}{isOwn?" · yours":""}</span>
+     <h1 className="text-4xl font-black mt-3 sm:text-5xl">{profile.name}</h1>
+    </div>
+   </div>
    <p className="muted mt-2">{profile.username?`@${profile.username} · `:""}{profile.preferredMode?`${profile.preferredMode} · `:""}Member since {formatIST(profile.createdAt).split(",")[0]}</p>
    {profile.bio?<p className="muted text-lg mt-3 max-w-2xl">{profile.bio}</p>:null}
    <p className="muted mt-3 text-sm">{Number(followCounts[0][0]?.n??0)} followers · {Number(followCounts[1][0]?.n??0)} following</p>
