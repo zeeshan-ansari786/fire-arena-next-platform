@@ -1,10 +1,10 @@
 "use client";import {useEffect} from "react";
 export function MotionInit(){useEffect(()=>{
- document.documentElement.dataset.theme="night";
+ const valid=["purple","emerald","white","night"];
+ const q=new URLSearchParams(location.search).get("theme");
+ const saved=localStorage.getItem("fire-arena-theme");
+ const t=q&&valid.includes(q)?q:saved&&valid.includes(saved)?saved:document.documentElement.dataset.theme;
+ document.documentElement.dataset.theme=t&&valid.includes(t)?t:"night";
  document.documentElement.dataset.motion="on";
- localStorage.setItem("fire-arena-theme","night");
  localStorage.setItem("fire-arena-motion","on");
- document.cookie="fire-arena-theme=night;path=/;max-age=31536000;samesite=lax";
- // Hero tilt lives in HeroTilt (pointer-direction, no automatic float);
- // this component only pins the Night theme + always-on motion.
 },[]);return null}

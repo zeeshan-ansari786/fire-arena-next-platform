@@ -55,10 +55,9 @@ export function SearchDialog(){
  };
 
  return <>
-  <button ref={triggerRef} type="button" className="btn2"
+  <button ref={triggerRef} type="button" className="btn2 search-trigger"
    aria-haspopup="dialog" aria-expanded={open} aria-label="Search Fire Arena (Ctrl K)" onClick={()=>setOpen(true)}>
-   <Search size={16}/><span className="hide-mobile">Search</span>
-   <kbd className="hide-mobile badge" aria-hidden="true">Ctrl K</kbd>
+   <Search size={16}/><span className="search-label">Search</span><kbd className="search-kbd badge" aria-hidden="true">Ctrl K</kbd>
   </button>
   {open&&<div role="presentation" className="overlay-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
    <div role="dialog" aria-modal="true" aria-label="Search Fire Arena" className="dialog"

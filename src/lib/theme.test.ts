@@ -6,11 +6,13 @@ const css=readFileSync(join(process.cwd(),"src/app/globals.css"),"utf8");
 const pkg=readFileSync(join(process.cwd(),"package.json"),"utf8");
 
 describe("Fire Arena design system tokens",()=>{
- it("uses Night only with animation always on",()=>{
-  expect(css).toContain('[data-theme="night"]');
-  for(const t of ["purple","emerald","white"])
-   expect(css).not.toContain(`[data-theme="${t}"]`);
+ it("keeps the four themes, Night default, and no tilt animation",()=>{
+  for(const t of ["purple","emerald","white","night"])
+   expect(css).toContain(`[data-theme="${t}"]`);
+  expect(css).not.toContain(':root,[data-theme='); // equal specificity would pin one theme
   expect(css).not.toContain("hero-float");
+  expect(css).not.toContain("tilt");
+  expect(css).toContain(".search-trigger");
   expect(css).toContain("@keyframes mobile-menu-in");
  });
  it("defines semantic surface, text and status roles",()=>{

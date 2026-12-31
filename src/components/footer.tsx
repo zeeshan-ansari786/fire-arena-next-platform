@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useRef} from "react";
 import {ArrowUp} from "lucide-react";
+import {BrandMark} from "./brand-mark";
 
 const columns:{title:string;links:[string,string][]}[]=[
  {title:"Play",links:[["/tournaments","Tournaments"],["/leaderboard","Leaderboard"],
@@ -20,7 +21,7 @@ export function Footer(){
  return <footer className="site-footer"><div className="wrap py-8">
   <div className="footer-panel p-6 sm:p-8 md:p-10"><div className="grid gap-6 md:grid-cols-5 md:gap-8">
    <div className="min-w-0 md:col-span-2">
-    <b className="text-xl">Fire <span className="text-accent">Arena</span></b>
+    <span className="flex items-center gap-2.5"><BrandMark className="logo-mark-svg h-11 w-11"/><b className="text-xl">Fire <span className="text-accent">Arena</span></b></span>
     <p className="mt-3 footer-muted">
      Free Fire custom-room tournaments with transparent points and verified results.</p>
     <p className="mt-3 text-sm footer-muted">

@@ -5,6 +5,8 @@ import {Bell} from "lucide-react";
 import {SearchDialog} from "./search-dialog";
 import {MobileNav,SignOutButton,type NavLink} from "./mobile-nav";
 import {Avatar} from "./avatar";
+import {BrandMark} from "./brand-mark";
+import {ThemeMenu} from "./theme-menu";
 import {getSession} from "@/lib/auth";
 import {db,hasDatabase} from "@/db";
 import {notifications} from "@/db/schema";
@@ -37,14 +39,12 @@ export async function Header(){
  ];
  return <header className="site-header"><div className="wrap flex h-[68px] min-w-0 items-center gap-3 xl:gap-5">
   <Link href="/" aria-label="Fire Arena home" className="logo flex min-h-11 shrink-0 items-center gap-2.5 font-black text-lg md:text-xl whitespace-nowrap">
-   <span className="logo-mark grid h-10 w-10 place-items-center rounded-xl text-white shadow-lg"
-    style={{background:"linear-gradient(135deg,#f97316,#7c3aed)"}}>FA</span>
-   <span className="hidden min-[480px]:inline">Fire <span className="text-accent">Arena</span></span></Link>
+   <BrandMark className="logo-mark-svg h-10 w-10"/><span className="hidden min-[480px]:inline">Fire <span className="text-accent">Arena</span></span></Link>
   <nav aria-label="Primary" className="hidden shrink-0 lg:flex gap-3 text-sm xl:gap-4 xl:text-base muted font-semibold">
    {desktop.map(l=><Link key={l.href} className="nav-link whitespace-nowrap" href={l.href}>{l.label}</Link>)}
   </nav>
   <div className="ml-auto flex min-w-0 items-center gap-2">
-   <SearchDialog/>
+   <SearchDialog/><ThemeMenu/>
    {user?<>
     <Link className="btn2 icon-btn relative shrink-0" href="/notifications"
      aria-label={unread>0?`Notifications, ${unread} unread`:"Notifications"}>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {ChevronRight,LogOut,Menu,X} from "lucide-react";
 import {Avatar} from "./avatar";
+import {ThemeOptions} from "./theme-menu";
 
 export type NavLink={href:string;label:string;badge?:number};
 
@@ -72,7 +73,7 @@ export function MobileNav({links,profile}:{links:NavLink[];profile?:MobileProfil
      <Avatar image={profile.image} name={profile.name} username={profile.username} size={52}/>
      <span className="min-w-0 flex-1">
       <b className="block truncate text-base">{profile.name}</b>
-      <span className="block truncate text-sm" style={{color:"rgba(255,255,255,.75)"}}>
+      <span className="block truncate text-sm muted">
        {profile.username?`@${profile.username} · `:""}View profile</span>
      </span>
      <ChevronRight size={20} aria-hidden="true" className="shrink-0"/>
@@ -84,6 +85,7 @@ export function MobileNav({links,profile}:{links:NavLink[];profile?:MobileProfil
       {typeof l.badge==="number"&&l.badge>0&&<span className="badge shrink-0">{l.badge>99?"99+":l.badge}</span>}
      </Link>)}
    </nav>
+   <div className="mt-2 border-t border-[var(--border)] pt-1"><ThemeOptions/></div>
    {profile&&<div className="px-3 py-2"><SignOutButton className="btn2 w-full" onDone={close}/></div>}
   </div>}
  </div>;
