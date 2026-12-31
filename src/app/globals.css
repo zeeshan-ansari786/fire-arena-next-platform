@@ -473,3 +473,7 @@ body{background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,var(--bg))}
 html[data-motion="on"] .marquee-track{animation:marquee 22s linear infinite!important}
 html[data-motion="off"] .hero{transform:none!important}
 .home-section{margin-top:56px}
+/* Footer pill sits on the dark footer in every theme (incl. White):
+   explicit dark surface + light text, never inherited theme card colours. */
+.footer-top-btn{color:var(--footer-text);background:linear-gradient(180deg,var(--footer2),var(--footer));border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.35)}
+.footer-top-btn:hover{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 22%,var(--footer2)),var(--footer));border-color:var(--accent)}

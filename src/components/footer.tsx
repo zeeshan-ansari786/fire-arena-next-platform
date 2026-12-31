@@ -25,7 +25,7 @@ export function Footer(){
      Free Fire custom-room tournaments with transparent points and verified results.</p>
     <p className="mt-3 text-sm footer-muted">
      Staging build · real money disabled · free entry only</p>
-    <button className="btn2 mt-4" onClick={()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>
+    <button className="btn2 footer-top-btn mt-4" onClick={()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>
      <ArrowUp size={16}/> Back to top</button>
    </div>
    {columns.map(col=><nav key={col.title} aria-label={col.title} className="min-w-0">
