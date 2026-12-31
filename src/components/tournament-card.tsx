@@ -3,14 +3,13 @@ import Link from "next/link"; import {ArrowRight,Bookmark,BookmarkCheck,Clock,Us
 import {capacityText,modeInfo,statusLabel} from "@/lib/domain";
 import {toggleSave} from "@/app/actions";
 import {SubmitButton} from "@/components/submit-button";
-import {applyPointerTilt,resetPointerTilt} from "@/components/pointer-tilt";
+import {pointerTiltHandlers} from "@/components/pointer-tilt";
 export function TournamentCard({t,saved,canSave}:{t:Tournament;saved?:boolean;canSave?:boolean}){
  const pct=t.slots>0?Math.min(100,Math.round((t.registered/t.slots)*100)):0;
  const left=Math.max(0,t.slots-t.registered);const mi=modeInfo(t.mode);
- // Kanban-style pointer-direction tilt (mouse/pen only; touch never tilts).
- const move=(e:React.PointerEvent<HTMLElement>)=>applyPointerTilt(e.currentTarget,e,{maxRotateX:5,maxRotateY:7,maxRotateZ:0.8});
- const leave=(e:React.PointerEvent<HTMLElement>)=>resetPointerTilt(e.currentTarget);
- return <article className="card tilt-card flex h-full min-h-[340px] flex-col" onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave}>
+ // Exact Kanban behaviour: hover changes border/shadow only; horizontal
+ // pointer travel leans the card, and a drag does not fire the card click.
+ return <article className="card tilt-card flex h-full min-h-[340px] flex-col" {...pointerTiltHandlers()}>
  <div className="relative flex flex-wrap justify-between gap-2"><span className="chip">{mi.label} · {t.map}{mi.teamSize&&mi.teamSize>1?` · team of ${mi.teamSize}`:""}</span><span className="badge badge-info capitalize"><span aria-hidden="true">●</span> {statusLabel(t.status)}</span></div>
  <h3 className="relative text-2xl font-black mt-5">{t.title}</h3>
  <p className="relative muted leading-relaxed line-clamp-3 min-h-[72px]">{t.description}</p>
