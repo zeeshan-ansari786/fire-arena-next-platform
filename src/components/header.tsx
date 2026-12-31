@@ -2,7 +2,6 @@ import Link from "next/link";
 import {headers} from "next/headers";
 import {and,eq,isNull,sql} from "drizzle-orm";
 import {Bell} from "lucide-react";
-import {ThemeMenu} from "./theme-menu";
 import {SearchDialog} from "./search-dialog";
 import {MobileNav,SignOutButton,type NavLink} from "./mobile-nav";
 import {getSession} from "@/lib/auth";
@@ -45,7 +44,6 @@ export async function Header(){
   </nav>
   <div className="ml-auto flex min-w-0 items-center gap-2">
    <SearchDialog/>
-   <ThemeMenu/>
    {user?<>
     <Link className="btn2 icon-btn relative shrink-0" href="/notifications"
      aria-label={unread>0?`Notifications, ${unread} unread`:"Notifications"}>

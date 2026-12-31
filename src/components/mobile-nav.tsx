@@ -33,16 +33,17 @@ export function SignOutButton({className="btn2",wrapperClassName="inline-flex it
 }
 
 export function MobileNav({links,userName}:{links:NavLink[];userName?:string|null}){
- const [open,setOpen]=useState(false);
+ const [open,setOpen]=useState(false);const [closing,setClosing]=useState(false);
  const buttonRef=useRef<HTMLButtonElement>(null);
  const panelRef=useRef<HTMLDivElement>(null);
  const pathname=usePathname();
 
+ const close=()=>{if(!open||closing)return;setClosing(true);setTimeout(()=>{setOpen(false);setClosing(false);},260);};
  useEffect(()=>{if(!open)return;
   panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
-  const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);buttonRef.current?.focus();}};
+  const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape"){close();buttonRef.current?.focus();}};
   const onClick=(e:MouseEvent)=>{if(panelRef.current&&!panelRef.current.contains(e.target as Node)
-    &&buttonRef.current&&!buttonRef.current.contains(e.target as Node))setOpen(false);};
+    &&buttonRef.current&&!buttonRef.current.contains(e.target as Node))close();};
   document.addEventListener("keydown",onKey);document.addEventListener("mousedown",onClick);
   return()=>{document.removeEventListener("keydown",onKey);document.removeEventListener("mousedown",onClick);};
  },[open]);
@@ -50,27 +51,27 @@ export function MobileNav({links,userName}:{links:NavLink[];userName?:string|nul
  // Same-page tap: close and scroll top intentionally. Other pages navigate
  // normally (Next scrolls to top itself); never force a scroll mid-route.
  const onLink=(e:React.MouseEvent,href:string)=>{
-  setOpen(false);
+  close();
   if(href===pathname){e.preventDefault();scrollTop();buttonRef.current?.focus();}
  };
 
  // lg:hidden, not md: desktop nav only appears at lg, so 768-1023px
  // (tablet / small laptop) previously had no primary navigation at all.
  return <div className="relative shrink-0 lg:hidden">
-  <button ref={buttonRef} type="button" className="btn2 icon-btn"
+  <button ref={buttonRef} type="button" className={`btn2 icon-btn mobile-menu-btn ${open?"is-open":""}`}
    aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="fa-mobile-nav"
-   onClick={()=>setOpen(o=>!o)}>{open?<X size={19}/>:<Menu size={19}/>}</button>
-  {open&&<div ref={panelRef} id="fa-mobile-nav" className="menu mobile-nav-panel absolute right-0 z-50"
+   onClick={()=>open?close():setOpen(true)}>{open?<X size={19}/>:<Menu size={19}/>}</button>
+  {open&&<div ref={panelRef} id="fa-mobile-nav" className={`menu mobile-nav-panel absolute right-0 z-50 ${closing?"is-closing":"is-open"}`}
     style={{top:"calc(100% + 10px)",width:"min(78vw,300px)",padding:10}}>
    {userName&&<p className="muted text-sm px-3 py-2 break-words">Signed in as <b>{userName}</b></p>}
    <nav aria-label="Mobile" className="grid gap-1">
-    {links.map(l=><Link key={l.href+l.label} href={l.href} onClick={e=>onLink(e,l.href)}
-      className="menu-item justify-between gap-2">
+    {links.map((l,i)=><Link style={{animationDelay:`${i*45}ms`}} key={l.href+l.label} href={l.href} onClick={e=>onLink(e,l.href)}
+      className="menu-item mobile-nav-item justify-between gap-2">
       <span className="min-w-0 break-words">{l.label}</span>
       {typeof l.badge==="number"&&l.badge>0&&<span className="badge shrink-0">{l.badge>99?"99+":l.badge}</span>}
      </Link>)}
    </nav>
-   {userName&&<div className="px-3 py-2"><SignOutButton className="btn2 w-full" onDone={()=>setOpen(false)}/></div>}
+   {userName&&<div className="px-3 py-2"><SignOutButton className="btn2 w-full" onDone={close}/></div>}
   </div>}
  </div>;
 }
