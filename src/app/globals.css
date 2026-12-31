@@ -35,13 +35,15 @@ h1,h2,h3{letter-spacing:-.02em}:focus-visible{outline:2px solid var(--accent);ou
 .theme-row{transition:background .18s,transform .18s}.theme-row:hover{background:var(--hover);transform:translateX(3px)}
 .theme-dot{transition:transform .2s}.theme-row:hover .theme-dot{transform:scale(1.25)}
 .hero{overflow:hidden;isolation:isolate}
-.hero-grid{position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(720px 460px at 72% 30%,#000 30%,transparent 78%);animation:grid-drift 14s linear infinite}
+.hero-grid{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.9;background:linear-gradient(color-mix(in srgb,var(--primary) 16%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--primary) 16%,transparent) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(720px 460px at 72% 30%,#000 30%,transparent 78%);animation:grid-drift 8s linear infinite}
 @keyframes grid-drift{to{background-position:44px 44px,44px 44px}}
-.hero-glow{position:absolute;z-index:-1;pointer-events:none;width:560px;height:560px;border-radius:50%;right:-160px;top:-220px;background:radial-gradient(circle,var(--glow),transparent 65%);animation:glow-breathe 5.5s ease-in-out infinite}
-@keyframes glow-breathe{50%{transform:scale(1.14);opacity:.75}}
+.hero-glow{position:absolute;z-index:-1;pointer-events:none;width:560px;height:560px;border-radius:50%;right:-160px;top:-220px;background:radial-gradient(circle,var(--glow),transparent 65%);animation:glow-breathe 4s ease-in-out infinite}
+@keyframes glow-breathe{50%{transform:scale(1.22) translate(-24px,18px);opacity:.95}}
 .hero-ring{position:absolute;z-index:-1;right:4%;top:8%;width:340px;height:340px;pointer-events:none}
-.hero-ring .spin{transform-origin:50% 50%;animation:spin-slow 26s linear infinite}
-.hero-ring .spin-rev{transform-origin:50% 50%;animation:spin-rev 38s linear infinite}
+.hero-ring .spin{transform-box:view-box;transform-origin:50% 50%;animation:spin-slow 10s linear infinite;will-change:transform}
+.hero-ring .spin-rev{transform-box:view-box;transform-origin:50% 50%;animation:spin-rev 14s linear infinite;will-change:transform}
+.hero-ring .orbit-dot{filter:drop-shadow(0 0 7px var(--accent))}
+.hero-ring .orbit-dot-2{filter:drop-shadow(0 0 7px var(--primary))}
 @keyframes spin-slow{to{transform:rotate(360deg)}}@keyframes spin-rev{to{transform:rotate(-360deg)}}
 .float-slow{animation:floaty 5s ease-in-out infinite}@keyframes floaty{50%{transform:translateY(-9px)}}
 .grad-text{background:linear-gradient(92deg,var(--text) 20%,var(--accent) 55%,var(--primary) 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:grad-slide 6s ease-in-out infinite}
@@ -85,7 +87,7 @@ input:focus{outline:none;border-color:var(--primary);background:var(--panel2);bo
 
 /* Original lightweight shooting-stars backdrop (inspired by reference, no copied code) */
 .shooting-stars{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.star-field{position:absolute;inset:0;opacity:.55;
+.star-field{position:absolute;inset:0;opacity:.85;
  background-image:
   radial-gradient(1.5px 1.5px at 12% 22%,var(--star),transparent 60%),
   radial-gradient(1px 1px at 28% 68%,var(--star),transparent 60%),
@@ -98,8 +100,8 @@ input:focus{outline:none;border-color:var(--primary);background:var(--panel2);bo
   radial-gradient(1px 1px at 36% 88%,var(--star),transparent 60%),
   radial-gradient(1.5px 1.5px at 66% 8%,var(--star),transparent 60%);
  animation:star-twinkle 4.5s ease-in-out infinite}
-@keyframes star-twinkle{50%{opacity:.28}}
-.meteor{position:absolute;width:130px;height:2px;border-radius:999px;opacity:0;
+@keyframes star-twinkle{50%{opacity:.45}}
+.meteor{position:absolute;width:180px;height:3px;border-radius:999px;opacity:0;
  background:linear-gradient(90deg,var(--star),transparent);
  filter:drop-shadow(0 0 6px var(--glow));
  transform:rotate(-32deg);transform-origin:left center;
@@ -109,8 +111,8 @@ input:focus{outline:none;border-color:var(--primary);background:var(--panel2);bo
 @keyframes meteor-fall{
  0%{opacity:0;transform:rotate(-32deg) translateX(0) scaleX(.4)}
  6%{opacity:1}
- 22%{opacity:0;transform:rotate(-32deg) translateX(-46vw) scaleX(1)}
- 100%{opacity:0;transform:rotate(-32deg) translateX(-46vw) scaleX(1)}}
+ 30%{opacity:0;transform:rotate(-32deg) translateX(-52vw) scaleX(1)}
+ 100%{opacity:0;transform:rotate(-32deg) translateX(-52vw) scaleX(1)}}
 @media(max-width:640px){.meteor:nth-child(n+4){display:none}.star-field{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.shooting-stars{display:none}}
 

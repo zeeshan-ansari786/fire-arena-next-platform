@@ -5,9 +5,9 @@ export default async function Home(){const{items,source}=await listTournaments()
 <div className="hero-grid"/><div className="hero-glow"/>
 <svg className="hero-ring" viewBox="0 0 200 200" fill="none" aria-hidden="true">
  <g className="spin"><circle cx="100" cy="100" r="88" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="6 10"/>
- <circle cx="100" cy="12" r="6" fill="var(--accent)"/></g>
- <g className="spin-rev"><circle cx="100" cy="100" r="62" stroke="var(--primary)" strokeOpacity=".55" strokeWidth="2" strokeDasharray="40 26"/>
- <circle cx="162" cy="100" r="5" fill="var(--primary)"/></g>
+ <circle className="orbit-dot" cx="100" cy="12" r="7" fill="var(--accent)"/></g>
+ <g className="spin-rev"><circle cx="100" cy="100" r="62" stroke="var(--primary)" strokeOpacity=".8" strokeWidth="2.5" strokeDasharray="40 26"/>
+ <circle className="orbit-dot-2" cx="162" cy="100" r="6" fill="var(--primary)"/></g>
  <circle cx="100" cy="100" r="34" fill="var(--well)" stroke="var(--border)"/>
  <text x="100" y="109" textAnchor="middle" fontSize="24" fontWeight="900" fill="var(--accent)">FA</text></svg>
 <div className="relative max-w-3xl">
