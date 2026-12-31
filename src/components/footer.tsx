@@ -17,7 +17,7 @@ export function Footer(){
  const move=(e:React.MouseEvent)=>{const el=word.current;if(!el)return;const r=el.getBoundingClientRect();
   el.style.setProperty("--fx",`${((e.clientX-r.left)/r.width)*100}%`);
   el.style.setProperty("--fy",`${((e.clientY-r.top)/r.height)*100}%`);};
- return <footer className="site-footer"><div className="wrap py-12">
+ return <footer className="site-footer"><div className="wrap py-8">
   <div className="footer-panel p-6 sm:p-8 md:p-10"><div className="grid gap-6 md:grid-cols-5 md:gap-8">
    <div className="min-w-0 md:col-span-2">
     <b className="text-xl">Fire <span className="text-accent">Arena</span></b>
@@ -34,8 +34,8 @@ export function Footer(){
      <Link className="footer-link" href={href}>{label}</Link></p>)}
    </nav>)}
   </div></div>
-  <div ref={word} onMouseMove={move} className="giant-word mt-10 max-w-full overflow-hidden" aria-hidden="true">FIRE ARENA</div>
-  <div className="legal-bar footer-muted mt-6 flex flex-wrap gap-2 justify-between px-5 py-4 text-sm">
+  <div className="giant-wrap"><div ref={word} onMouseMove={move} className="giant-word max-w-full overflow-hidden" aria-hidden="true">FIRE ARENA</div></div>
+  <div className="legal-bar footer-muted mt-4 flex flex-wrap gap-2 justify-between px-5 py-4 text-sm">
    <span className="min-w-0">© 2026 Fire Arena</span>
    <span className="flex min-w-0 flex-wrap gap-x-4">
     <Link className="footer-link" href="/guides">Fair play guides</Link>
